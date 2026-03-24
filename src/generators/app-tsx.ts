@@ -1,0 +1,130 @@
+import type { TemplateContext } from '../utils/templates.js';
+
+export function generateAppTsx(context: TemplateContext): string {
+  // Minimal preset - basic React
+  if (!context.useRouter && !context.useQuery) {
+    return `import { useState } from 'react'
+
+function App() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="text-center">
+        <h1 className="text-4xl font-bold mb-4">Welcome to ${context.projectName}</h1>
+        <p className="text-gray-600 mb-4">${context.description}</p>
+        <button
+          onClick={() => setCount(count => count + 1)}
+          className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+        >
+          Count is {count}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export default App
+`;
+  }
+
+  // With Router but without Auth
+  const authImports = context.includeAuth ? `import { AuthProvider, useAuth } from './contexts/AuthContext'
+import { NotificationProvider } from './contexts/NotificationContext'` : '';
+  const authProvider = context.includeAuth ? `AuthProvider` : '';
+  const notificationProvider = context.includeAuth ? 'NotificationProvider' : '';
+
+  const loginPageImport = context.includeLogin ? `import LoginPage from './pages/LoginPage'` : '';
+  const protectedRouteImport = context.includeAuth ? `import { ProtectedRoute } from './components/ProtectedRoute'` : '';
+
+  // AppRoutes component
+  let appRoutesContent = '';
+
+  if (context.includeAuth) {
+    appRoutesContent = `function AppRoutes() {
+  const { isAuthenticated, isLoading } = useAuth()
+
+  if (isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="text-muted-foreground">Loading...</div>
+      </div>
+    )
+  }
+
+  return (
+    <Routes>
+      ${context.includeLogin ? `<Route
+        path="/login"
+        element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />}
+      />` : ''}
+      <Route
+        path="/"
+        element={
+          ${context.includeAuth ? `<ProtectedRoute>` : ''}
+            <AppLayout>
+              <DashboardPage />
+            </AppLayout>
+          ${context.includeAuth ? `</ProtectedRoute>` : ''}
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}`;
+  } else {
+    appRoutesContent = `function AppRoutes() {
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <AppLayout>
+            <DashboardPage />
+          </AppLayout>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}`;
+  }
+
+  return `import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+${context.useQuery ? `import { QueryClient, QueryClientProvider } from '@tanstack/react-query'` : ''}
+${authImports}
+import { ThemeProvider } from './contexts/ThemeContext'
+${context.includeLogin ? loginPageImport : ''}
+import DashboardPage from './pages/DashboardPage'
+${protectedRouteImport}
+import { AppLayout } from './components/AppLayout'
+${context.useQuery ? `const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60 * 1000,
+      refetchOnWindowFocus: false,
+    },
+  },
+})` : ''}
+
+${appRoutesContent}
+
+function App() {
+  return (
+    ${context.useQuery ? `<QueryClientProvider client={queryClient}>` : ''}
+      <BrowserRouter>
+        <ThemeProvider>
+          ${context.includeAuth ? `<${authProvider}>` : ''}
+            ${context.includeAuth ? `<${notificationProvider}>` : ''}
+            <AppRoutes />
+          ${context.includeAuth ? `</${notificationProvider}>` : ''}
+          ${context.includeAuth ? `</${authProvider}>` : ''}
+        </ThemeProvider>
+      </BrowserRouter>
+    ${context.useQuery ? `</QueryClientProvider>` : ''}
+  )
+}
+
+export default App
+`;
+}

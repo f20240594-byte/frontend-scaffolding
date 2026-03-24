@@ -1,0 +1,82 @@
+#!/usr/bin/env bun
+import cac from 'cac';
+import pc from 'picocolors';
+import { promptForProject, getDefaultConfig } from './utils/prompts.js';
+import { commandNew } from './commands/new.js';
+import { commandMakeAuth } from './commands/make/auth.js';
+import { commandMakeLogin } from './commands/make/login.js';
+import { commandMakeDashboard } from './commands/make/dashboard.js';
+import { commandMakePage } from './commands/make/page.js';
+import { commandList } from './commands/list.js';
+import { commandTemplatesInit } from './commands/templates.js';
+
+const cli = cac('sfs');
+
+cli
+  .version('0.1.0')
+  .help();
+
+// sfs new <project-name>
+cli
+  .command('[project-name]', 'Create a new project')
+  .option('-p, --preset <preset>', 'Project preset (minimal|standard|full)')
+  .action(async (projectName: string | undefined, options: { preset?: string }) => {
+    const config = await promptForProject(options.preset);
+    await commandNew(config);
+  });
+
+// sfs new:explicit <project-name>
+cli
+  .command('new <project-name>', 'Create a new project')
+  .option('-p, --preset <preset>', 'Project preset (minimal|standard|full)')
+  .option('-y, --yes', 'Use defaults for all prompts')
+  .action(async (projectName: string, options: { preset?: string; yes?: boolean }) => {
+    const preset = (options.preset || 'standard') as 'minimal' | 'standard' | 'full';
+    const config = options.yes
+      ? getDefaultConfig(preset, projectName)
+      : await promptForProject(options.preset);
+    // Override project name from argument
+    config.projectName = projectName;
+    await commandNew(config, options.yes);
+  });
+
+// sfs make:auth
+cli.command('make:auth', 'Generate authentication system').action(async () => {
+  await commandMakeAuth();
+});
+
+// sfs make:login
+cli.command('make:login', 'Generate login page').action(async () => {
+  await commandMakeLogin();
+});
+
+// sfs make:dashboard
+cli
+  .command('make:dashboard', 'Generate dashboard page')
+  .option('-r, --roles <roles>', 'Dashboard roles (comma-separated)')
+  .action(async (_, options: { roles?: string }) => {
+    const roles = options.roles ? options.roles.split(',') : undefined;
+    await commandMakeDashboard(roles);
+  });
+
+// sfs make:page <name>
+cli.command('make:page <name>', 'Generate a new page').action(async (name: string) => {
+  await commandMakePage(name);
+});
+
+// sfs list
+cli.command('list', 'List available generators').action(() => {
+  commandList();
+});
+
+// sfs templates:init
+cli.command('templates:init', 'Initialize custom templates').action(async () => {
+  await commandTemplatesInit();
+});
+
+cli.parse();
+
+// Show help if no command provided
+if (!cli.matchedCommand) {
+  cli.outputHelp();
+}
