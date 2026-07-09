@@ -40,3 +40,8 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+builds/
+.bun-cache/
+cache/
+dist/
+coverage/
