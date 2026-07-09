@@ -4,6 +4,7 @@ import pc from 'picocolors';
 import ora, { Ora } from 'ora';
 import { execSync } from 'node:child_process';
 import type { ProjectConfig } from '../utils/config.js';
+import type { PromptResult } from '../utils/prompts.js';
 import { ensureDir, writeFile, getProjectPath, formatPackageName } from '../utils/files.js';
 import { getDependencies, getDevDependencies, getScripts } from '../utils/config.js';
 import { renderTemplate, type TemplateContext } from '../utils/templates.js';
@@ -45,7 +46,7 @@ import { generateHuskyPreCommit } from '../generators/husky/pre-commit.js';
 import { generateHuskyCommitMsg } from '../generators/husky/commit-msg.js';
 
 export async function commandNew(
-  config: ProjectConfig,
+  config: PromptResult,
   skipPrompts: boolean = false,
 ): Promise<void> {
   const projectPath = getProjectPath(config.projectName);
@@ -63,13 +64,17 @@ export async function commandNew(
     await ensureDir(projectPath);
     spinner.succeed('Project directory created');
 
-    // Create template context
-    const packageName = formatPackageName(config.projectName);
-    const templateContext: TemplateContext = {
+    // Build full project configuration
+    const projectConfig: ProjectConfig = {
       ...config,
-      packageName,
+      packageName: formatPackageName(config.projectName),
       timestamp: new Date().toISOString(),
       year: new Date().getFullYear().toString(),
+    };
+
+    // Create template context
+    const templateContext: TemplateContext = {
+      ...projectConfig,
     };
 
     // Create package.json

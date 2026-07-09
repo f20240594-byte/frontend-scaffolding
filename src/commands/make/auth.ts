@@ -25,13 +25,28 @@ export async function commandMakeAuth(projectPath: string = process.cwd()): Prom
       packageName: pkg.name,
       description: pkg.description || '',
       author: pkg.author || '',
+
       useTypescript: true,
       useTailwind: true,
       useI18n: false,
+
       includeAuth: true,
       includeLogin: false,
       includeDashboard: false,
+
       dashboardRoles: [],
+
+      useRouter: true,
+      useQuery: false,
+      useUI: true,
+      includeTesting: true,
+
+      useHusky: true,
+      useCommitlint: true,
+      useLintStaged: true,
+      useGitCliff: true,
+      useKnip: true,
+
       preset: 'full',
       timestamp: new Date().toISOString(),
       year: new Date().getFullYear().toString(),

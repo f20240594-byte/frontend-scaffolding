@@ -3,6 +3,7 @@ import pc from 'picocolors';
 import ora from 'ora';
 import fs from 'fs-extra';
 import { generateLoginPage } from '../../generators/pages/login-page.js';
+import type { TemplateContext } from '../../utils/templates.js';
 
 export async function commandMakeLogin(projectPath: string = process.cwd()): Promise<void> {
   const spinner = ora();
@@ -15,18 +16,33 @@ export async function commandMakeLogin(projectPath: string = process.cwd()): Pro
     }
 
     const pkg = await fs.readJson(pkgPath);
-    const context = {
+    const context: TemplateContext = {
       projectName: pkg.name || 'project',
       packageName: pkg.name,
       description: pkg.description || '',
       author: pkg.author || '',
+
       useTypescript: true,
       useTailwind: true,
       useI18n: false,
+
       includeAuth: true,
       includeLogin: true,
       includeDashboard: false,
+
       dashboardRoles: [],
+
+      useRouter: true,
+      useQuery: false,
+      useUI: true,
+      includeTesting: true,
+
+      useHusky: true,
+      useCommitlint: true,
+      useLintStaged: true,
+      useGitCliff: true,
+      useKnip: true,
+
       preset: 'full',
       timestamp: new Date().toISOString(),
       year: new Date().getFullYear().toString(),
