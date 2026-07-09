@@ -13,19 +13,25 @@
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
-    "cac": "^6.7.14",
-    "handlebars": "^4.7.8",
-    "prompts": "^2.4.2",
-    "picocolors": "^1.1.1",
-    "ora": "^8.1.1",
+    "cac": "^7.0.0",
     "fs-extra": "^11.3.0",
-    "validate-npm-package-name": "^6.0.0"
+    "handlebars": "^4.7.8",
+    "ora": "^9.4.1",
+    "picocolors": "^1.1.1",
+    "prompts": "^2.4.2",
+    "validate-npm-package-name": "^8.0.0"
   },
   "devDependencies": {
-    "@types/node": "^25.1.0",
-    "@types/prompts": "^2.4.9",
+    "@eslint/js": "^10.0.1",
     "@types/fs-extra": "^11.0.4",
-    "bun-types": "latest"
+    "@types/node": "^26.1.1",
+    "@types/prompts": "^2.4.9",
+    "bun-types": "latest",
+    "eslint": "^10.6.0",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^17.7.0",
+    "jiti": "^2.7.0",
+    "typescript-eslint": "^8.63.0"
   },
   "engines": {
     "node": ">=18.0.0"
