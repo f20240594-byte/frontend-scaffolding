@@ -33,33 +33,33 @@ bun dev
 
 ## Presets
 
-| Preset     | What you get                                                          |
-|------------|------------------------------------------------------------------------|
-| `minimal`  | Basic React + Vite setup                                              |
-| `standard` | React + TypeScript + Tailwind + ESLint + Testing (default)            |
-| `full`     | Everything: auth, router, TanStack Query, Radix UI components, i18n   |
+| Preset     | What you get                                                        |
+| ---------- | ------------------------------------------------------------------- |
+| `minimal`  | Basic React + Vite setup                                            |
+| `standard` | React + TypeScript + Tailwind + ESLint + Testing (default)          |
+| `full`     | Everything: auth, router, TanStack Query, Radix UI components, i18n |
 
 ## Interactive prompts
 
 When you run `sfs new <name>` without `--yes`, you'll be asked to choose:
 
-| Option        | Description                                   |
-|---------------|------------------------------------------------|
-| Project name  | Name of the application                        |
-| Description   | Short project description                      |
-| TypeScript    | Enable TypeScript (recommended)                 |
-| TailwindCSS   | Include TailwindCSS for styling                 |
-| Router        | Include React Router v7                         |
-| Query         | Include TanStack Query for data fetching         |
-| UI Components | Include Radix UI primitives + Lucide icons      |
-| i18n          | Include i18next internationalization            |
-| Auth          | Include a starter authentication system         |
-| Testing       | Include Vitest + React Testing Library          |
-| Commitlint    | Enforce Conventional Commits                    |
-| Husky         | Install git hooks                               |
-| lint-staged   | Run linters on staged files pre-commit          |
-| Git-cliff     | Auto-generate CHANGELOG.md from commits         |
-| Knip          | Detect unused files/exports/dependencies        |
+| Option        | Description                                |
+| ------------- | ------------------------------------------ |
+| Project name  | Name of the application                    |
+| Description   | Short project description                  |
+| TypeScript    | Enable TypeScript (recommended)            |
+| TailwindCSS   | Include TailwindCSS for styling            |
+| Router        | Include React Router v7                    |
+| Query         | Include TanStack Query for data fetching   |
+| UI Components | Include Radix UI primitives + Lucide icons |
+| i18n          | Include i18next internationalization       |
+| Auth          | Include a starter authentication system    |
+| Testing       | Include Vitest + React Testing Library     |
+| Commitlint    | Enforce Conventional Commits               |
+| Husky         | Install git hooks                          |
+| lint-staged   | Run linters on staged files pre-commit     |
+| Git-cliff     | Auto-generate CHANGELOG.md from commits    |
+| Knip          | Detect unused files/exports/dependencies   |
 
 ## Generator commands
 
@@ -77,18 +77,18 @@ sfs templates:init                  # copy default templates into the project fo
 
 ## Scripts inside a generated project
 
-| Command                  | Purpose                            |
-|---------------------------|-------------------------------------|
-| `bun dev`                 | Start the Vite dev server           |
-| `bun run build`           | Production build                    |
-| `bun run preview`         | Preview the production build        |
-| `bun run typecheck`       | TypeScript type checking            |
-| `bun run test`            | Run tests in watch mode             |
-| `bun run test:run`        | Run tests once (CI mode)            |
-| `bun run test:coverage`   | Run tests with coverage report      |
-| `bun run lint`            | Run ESLint                          |
-| `bun run knip`            | Find unused code/dependencies       |
-| `bun run changelog`       | Regenerate CHANGELOG.md via git-cliff |
+| Command                 | Purpose                               |
+| ----------------------- | ------------------------------------- |
+| `bun dev`               | Start the Vite dev server             |
+| `bun run build`         | Production build                      |
+| `bun run preview`       | Preview the production build          |
+| `bun run typecheck`     | TypeScript type checking              |
+| `bun run test`          | Run tests in watch mode               |
+| `bun run test:run`      | Run tests once (CI mode)              |
+| `bun run test:coverage` | Run tests with coverage report        |
+| `bun run lint`          | Run ESLint                            |
+| `bun run knip`          | Find unused code/dependencies         |
+| `bun run changelog`     | Regenerate CHANGELOG.md via git-cliff |
 
 ## Troubleshooting
 

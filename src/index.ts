@@ -12,9 +12,7 @@ import { commandTemplatesInit } from './commands/templates.js';
 
 const cli = cac('sfs');
 
-cli
-  .version('0.1.0')
-  .help();
+cli.version('0.1.0').help();
 
 // sfs new <project-name>
 cli

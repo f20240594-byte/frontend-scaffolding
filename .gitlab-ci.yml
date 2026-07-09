@@ -10,7 +10,7 @@ stages:
   - changelog
 
 variables:
-  BUN_INSTALL_CACHE_DIR: "$CI_PROJECT_DIR/.bun-cache"
+  BUN_INSTALL_CACHE_DIR: '$CI_PROJECT_DIR/.bun-cache'
 
 cache:
   key: bun-${CI_COMMIT_REF_SLUG}
@@ -59,7 +59,7 @@ dependency-audit:
   stage: security
   extends: .bun_setup
   script:
-    - bun audit || true   # bun audit is advisory; do not hard-fail the pipeline on transitive advisories
+    - bun audit || true # bun audit is advisory; do not hard-fail the pipeline on transitive advisories
   allow_failure: true
 
 test:

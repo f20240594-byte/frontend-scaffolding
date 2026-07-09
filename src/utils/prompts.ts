@@ -35,7 +35,10 @@ export type PromptResult = {
 /**
  * Get default configuration based on preset
  */
-export function getDefaultConfig(preset: 'minimal' | 'standard' | 'full' = 'standard', projectName: string = 'my-app'): PromptResult {
+export function getDefaultConfig(
+  preset: 'minimal' | 'standard' | 'full' = 'standard',
+  projectName: string = 'my-app',
+): PromptResult {
   const baseConfig = {
     projectName,
     description: 'A modern frontend application',
@@ -112,9 +115,7 @@ export function isValidProjectName(name: string): boolean {
 /**
  * Prompt user for project configuration
  */
-export async function promptForProject(
-  presetArg?: string
-): Promise<PromptResult> {
+export async function promptForProject(presetArg?: string): Promise<PromptResult> {
   console.log(pc.cyan('\n  Welcome to SFS - Simple Frontend Scaffolder\n'));
 
   // Step 1: Choose preset or customize
@@ -135,7 +136,10 @@ export async function promptForProject(
       message: 'Select a preset:',
       choices: [
         { title: 'Minimal - Vite + React only', value: 'minimal' },
-        { title: 'Standard - + TypeScript, Tailwind, Router, Query, UI, Testing', value: 'standard' },
+        {
+          title: 'Standard - + TypeScript, Tailwind, Router, Query, UI, Testing',
+          value: 'standard',
+        },
         { title: 'Full - + Auth, i18n, Dev Tools (Husky, commitlint, etc)', value: 'full' },
       ],
       initial: 1,

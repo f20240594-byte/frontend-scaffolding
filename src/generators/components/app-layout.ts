@@ -1,14 +1,19 @@
 import type { TemplateContext } from '../../utils/templates.js';
 
 export function generateAppLayout(context: TemplateContext): string {
-  const useAuthImport = context.includeAuth ? `import { useAuth } from '@/contexts/AuthContext';` : '';
+  const useAuthImport = context.includeAuth
+    ? `import { useAuth } from '@/contexts/AuthContext';`
+    : '';
   const authHookDeclaration = context.includeAuth ? `  const { logout, user } = useAuth();` : '';
-  const handleLogoutFunction = context.includeAuth ? `
+  const handleLogoutFunction = context.includeAuth
+    ? `
   const handleLogout = () => {
     logout();
     setMenuOpen(false);
-  };` : '';
-  const userDisplay = context.includeAuth ? `
+  };`
+    : '';
+  const userDisplay = context.includeAuth
+    ? `
 
             {/* User Info */}
             <div
@@ -28,8 +33,10 @@ export function generateAppLayout(context: TemplateContext): string {
                   </p>
                 </div>
               </div>
-            </div>` : '';
-  const logoutSection = context.includeAuth ? `
+            </div>`
+    : '';
+  const logoutSection = context.includeAuth
+    ? `
             {/* Logout Section */}
             <div className="absolute bottom-0 left-0 right-0 p-4 border-t bg-background">
               <button
@@ -39,7 +46,8 @@ export function generateAppLayout(context: TemplateContext): string {
                 <LogOut className="h-5 w-5" />
                 <span>Logout</span>
               </button>
-            </div>` : '';
+            </div>`
+    : '';
 
   return `import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';

@@ -37,10 +37,7 @@ export interface TemplateContext extends ProjectConfig {
 /**
  * Render a Handlebars template with the given context
  */
-export function renderTemplate(
-  template: string,
-  context: TemplateContext
-): string {
+export function renderTemplate(template: string, context: TemplateContext): string {
   const compiledTemplate = Handlebars.compile(template, {
     strict: true,
     noEscape: true,
@@ -53,7 +50,7 @@ export function renderTemplate(
  */
 export async function loadAndRenderTemplate(
   templatePath: string,
-  context: TemplateContext
+  context: TemplateContext,
 ): Promise<string> {
   const template = await readFile(templatePath);
   return renderTemplate(template, context);
@@ -77,21 +74,18 @@ export function registerHelpers(): void {
   Handlebars.registerHelper('and', function (...args: unknown[]): boolean {
     // Last argument is the options object
     const values = args.slice(0, -1);
-    return values.every(v => Boolean(v));
+    return values.every((v) => Boolean(v));
   });
 
   // Conditional helper for OR
   Handlebars.registerHelper('or', function (...args: unknown[]): boolean {
     // Last argument is the options object
     const values = args.slice(0, -1);
-    return values.some(v => Boolean(v));
+    return values.some((v) => Boolean(v));
   });
 
   // Join array helper
-  Handlebars.registerHelper('join', function (
-    array: unknown[],
-    separator: string = ', '
-  ): string {
+  Handlebars.registerHelper('join', function (array: unknown[], separator: string = ', '): string {
     return Array.isArray(array) ? array.join(separator) : '';
   });
 
@@ -107,9 +101,7 @@ export function registerHelpers(): void {
 
   // Capitalize helper
   Handlebars.registerHelper('capitalize', function (str: string): string {
-    return typeof str === 'string'
-      ? str.charAt(0).toUpperCase() + str.slice(1)
-      : '';
+    return typeof str === 'string' ? str.charAt(0).toUpperCase() + str.slice(1) : '';
   });
 
   // JSON stringify helper
@@ -118,13 +110,12 @@ export function registerHelpers(): void {
   });
 
   // Pluralize helper
-  Handlebars.registerHelper('pluralize', function (
-    count: number,
-    singular: string,
-    plural: string
-  ): string {
-    return count === 1 ? singular : plural;
-  });
+  Handlebars.registerHelper(
+    'pluralize',
+    function (count: number, singular: string, plural: string): string {
+      return count === 1 ? singular : plural;
+    },
+  );
 }
 
 // Initialize helpers on import

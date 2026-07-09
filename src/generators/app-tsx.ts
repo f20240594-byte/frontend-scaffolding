@@ -29,16 +29,20 @@ export default App
   }
 
   // With Router but without Auth
-  const authImports = context.includeAuth ? `import { AuthProvider, useAuth } from './contexts/AuthContext'
-import { NotificationProvider } from './contexts/NotificationContext'` : '';
+  const authImports = context.includeAuth
+    ? `import { AuthProvider, useAuth } from './contexts/AuthContext'
+import { NotificationProvider } from './contexts/NotificationContext'`
+    : '';
   const authProvider = context.includeAuth ? `AuthProvider` : '';
   const notificationProvider = context.includeAuth ? 'NotificationProvider' : '';
 
   const loginPageImport = context.includeLogin ? `import LoginPage from './pages/LoginPage'` : '';
-  const protectedRouteImport = context.includeAuth ? `import { ProtectedRoute } from './components/ProtectedRoute'` : '';
+  const protectedRouteImport = context.includeAuth
+    ? `import { ProtectedRoute } from './components/ProtectedRoute'`
+    : '';
 
   // AppRoutes component
-  let appRoutesContent = '';
+  let appRoutesContent: string;
 
   if (context.includeAuth) {
     appRoutesContent = `function AppRoutes() {
@@ -54,10 +58,14 @@ import { NotificationProvider } from './contexts/NotificationContext'` : '';
 
   return (
     <Routes>
-      ${context.includeLogin ? `<Route
+      ${
+        context.includeLogin
+          ? `<Route
         path="/login"
         element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />}
-      />` : ''}
+      />`
+          : ''
+      }
       <Route
         path="/"
         element={
@@ -98,14 +106,18 @@ ${context.includeLogin ? loginPageImport : ''}
 import DashboardPage from './pages/DashboardPage'
 ${protectedRouteImport}
 import { AppLayout } from './components/AppLayout'
-${context.useQuery ? `const queryClient = new QueryClient({
+${
+  context.useQuery
+    ? `const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60 * 1000,
       refetchOnWindowFocus: false,
     },
   },
-})` : ''}
+})`
+    : ''
+}
 
 ${appRoutesContent}
 
