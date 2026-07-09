@@ -1,5 +1,5 @@
 # GitLab CI pipeline for SFS (Bun/TypeScript CLI)
-image: oven/bun:1.1
+image: oven/bun:latest
 
 stages:
   - install
