@@ -1,0 +1,12 @@
+title = "SFS gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlisted files/paths"
+paths = [
+  '''\.env\.example$''',
+  '''templates/.*''',
+  '''bun\.lock$''',
+]
