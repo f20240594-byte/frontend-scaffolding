@@ -46,6 +46,7 @@ knip:
   extends: .bun_setup
   script:
     - bun run knip || true
+  allow_failure: true
 
 secret-scan:
   stage: security
