@@ -5,7 +5,7 @@ import fs from 'fs-extra';
 
 export async function commandMakePage(
   name: string,
-  projectPath: string = process.cwd()
+  projectPath: string = process.cwd(),
 ): Promise<void> {
   const spinner = ora();
 
@@ -48,10 +48,7 @@ export default function ${componentName}() {
 }
 `;
 
-    await fs.writeFile(
-      path.join(projectPath, `src/pages/${fileName}.tsx`),
-      pageContent
-    );
+    await fs.writeFile(path.join(projectPath, `src/pages/${fileName}.tsx`), pageContent);
 
     spinner.succeed(`${fileName} generated`);
     console.log(pc.green(`  ✓ ${fileName} created`));

@@ -37,7 +37,7 @@ export async function commandMakeLogin(projectPath: string = process.cwd()): Pro
     await fs.ensureDir(path.join(projectPath, 'src/pages'));
     await fs.writeFile(
       path.join(projectPath, 'src/pages/LoginPage.tsx'),
-      generateLoginPage(context)
+      generateLoginPage(context),
     );
 
     spinner.succeed('Login page generated');

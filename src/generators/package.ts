@@ -32,18 +32,20 @@ export function generatePackageJson(context: TemplateContext): string {
       scripts,
       dependencies: depsObj,
       devDependencies: devDepsObj,
-      overrides: (context.useRouter || context.useQuery || context.includeAuth) ? {
-        'vite': 'npm:rolldown-vite@7.2.5',
-        'jsdom': '26.1.0',
-      } : undefined,
-      'lint-staged': context.useLintStaged ? {
-        '*.{js,jsx,ts,tsx}': [
-          'prettier --write',
-          'eslint --fix',
-        ],
-      } : undefined,
+      overrides:
+        context.useRouter || context.useQuery || context.includeAuth
+          ? {
+              vite: 'npm:rolldown-vite@7.2.5',
+              jsdom: '26.1.0',
+            }
+          : undefined,
+      'lint-staged': context.useLintStaged
+        ? {
+            '*.{js,jsx,ts,tsx}': ['prettier --write', 'eslint --fix'],
+          }
+        : undefined,
     },
     null,
-    2
+    2,
   );
 }

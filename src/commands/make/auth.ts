@@ -47,11 +47,11 @@ export async function commandMakeAuth(projectPath: string = process.cwd()): Prom
     // Generate files
     await fs.writeFile(
       path.join(projectPath, 'src/contexts/AuthContext.tsx'),
-      generateAuthContext(context)
+      generateAuthContext(context),
     );
     await fs.writeFile(
       path.join(projectPath, 'src/components/ProtectedRoute.tsx'),
-      generateProtectedRoute(context)
+      generateProtectedRoute(context),
     );
 
     // Check if api.ts exists before overwriting

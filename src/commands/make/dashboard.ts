@@ -8,7 +8,7 @@ import { generateAppLayout } from '../../generators/components/app-layout.js';
 
 export async function commandMakeDashboard(
   roles?: string[],
-  projectPath: string = process.cwd()
+  projectPath: string = process.cwd(),
 ): Promise<void> {
   const spinner = ora();
 
@@ -22,7 +22,7 @@ export async function commandMakeDashboard(
     const pkg = await fs.readJson(pkgPath);
 
     // Prompt for roles if not provided
-    const dashboardRoles = roles || await promptForDashboardRoles();
+    const dashboardRoles = roles || (await promptForDashboardRoles());
 
     const context = {
       projectName: pkg.name || 'project',
@@ -46,7 +46,7 @@ export async function commandMakeDashboard(
     await fs.ensureDir(path.join(projectPath, 'src/pages'));
     await fs.writeFile(
       path.join(projectPath, 'src/pages/DashboardPage.tsx'),
-      generateDashboardPage(context)
+      generateDashboardPage(context),
     );
 
     // Also generate AppLayout if it doesn't exist

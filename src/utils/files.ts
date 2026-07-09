@@ -12,10 +12,7 @@ export async function ensureDir(dirPath: string): Promise<void> {
 /**
  * Write file to disk, creating parent directories if needed
  */
-export async function writeFile(
-  filePath: string,
-  content: string
-): Promise<void> {
+export async function writeFile(filePath: string, content: string): Promise<void> {
   await fs.ensureFile(filePath);
   await fs.writeFile(filePath, content, 'utf-8');
 }
@@ -30,20 +27,14 @@ export async function readFile(filePath: string): Promise<string> {
 /**
  * Copy file from source to destination
  */
-export async function copyFile(
-  src: string,
-  dest: string
-): Promise<void> {
+export async function copyFile(src: string, dest: string): Promise<void> {
   await fs.copy(src, dest);
 }
 
 /**
  * Copy directory recursively
  */
-export async function copyDir(
-  src: string,
-  dest: string
-): Promise<void> {
+export async function copyDir(src: string, dest: string): Promise<void> {
   await fs.copy(src, dest, {
     filter: (src) => {
       const relativePath = path.relative(src, src);
@@ -51,7 +42,7 @@ export async function copyDir(
       if (relativePath.includes('node_modules')) return false;
       if (relativePath.startsWith('.')) return false;
       return true;
-    }
+    },
   });
 }
 
@@ -84,7 +75,7 @@ export async function dirExists(dirPath: string): Promise<boolean> {
  */
 export async function createProjectStructure(
   projectPath: string,
-  config: ProjectConfig
+  config: ProjectConfig,
 ): Promise<void> {
   const dirs = [
     'src',

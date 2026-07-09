@@ -26,7 +26,7 @@ export function getDependencies(config: ProjectConfig): string[] {
       'class-variance-authority@^0.7.1',
       'clsx@^2.1.1',
       'tailwind-merge@^3.4.0',
-      'zod@^4.3.6'
+      'zod@^4.3.6',
     );
   }
 
@@ -35,7 +35,7 @@ export function getDependencies(config: ProjectConfig): string[] {
     deps.push(
       'i18next@^25.8.13',
       'i18next-browser-languagedetector@^8.2.1',
-      'react-i18next@^16.5.4'
+      'react-i18next@^16.5.4',
     );
   }
 
@@ -54,7 +54,7 @@ export function getDevDependencies(config: ProjectConfig): string[] {
       '@types/react@^19.2.5',
       '@types/react-dom@^19.2.3',
       '@types/node@^25.1.0',
-      'typescript@^5.9.3'
+      'typescript@^5.9.3',
     );
   }
 
@@ -67,7 +67,7 @@ export function getDevDependencies(config: ProjectConfig): string[] {
       'tailwindcss@^3',
       'postcss@^8.5.6',
       'autoprefixer@^10.4.23',
-      'tailwindcss-animate@^1.0.7'
+      'tailwindcss-animate@^1.0.7',
     );
   }
 
@@ -80,7 +80,7 @@ export function getDevDependencies(config: ProjectConfig): string[] {
       'eslint-plugin-react-refresh@^0.4.24',
       'typescript-eslint@^8.46.4',
       'globals@^16.5.0',
-      'prettier@^3.8.1'
+      'prettier@^3.8.1',
     );
   }
 
@@ -92,7 +92,7 @@ export function getDevDependencies(config: ProjectConfig): string[] {
       '@testing-library/react@^16.3.2',
       '@testing-library/jest-dom@^6.9.1',
       '@testing-library/user-event@^14.6.1',
-      'jsdom@26.1.0'
+      'jsdom@26.1.0',
     );
   }
 

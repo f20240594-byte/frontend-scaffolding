@@ -10,7 +10,10 @@
     "dev": "bun src/index.ts",
     "build": "bun build src/index.ts --outdir dist --target bun && chmod +x dist/index.js",
     "watch": "bun build src/index.ts --outdir dist --target bun --watch",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "cac": "^6.7.14",
@@ -26,6 +29,15 @@
     "@types/prompts": "^2.4.9",
     "@types/fs-extra": "^11.0.4",
     "bun-types": "latest"
+    "bun-types": "latest",
+    "eslint": "^10.6.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^17.7.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.9.4",
+    "typescript": "5.9.2",
+    "typescript-eslint": "^8.63.0"
   },
   "engines": {
     "node": ">=18.0.0"

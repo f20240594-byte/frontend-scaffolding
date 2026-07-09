@@ -8,15 +8,15 @@ CivicSense AI uses a multi-agent architecture where different AI models are assi
 
 ## Agent Overview
 
-| Agent ID | Model | Role | Trigger |
-|---|---|---|---|
-| `scheme-assistant` | Claude (Anthropic) | Conversational scheme eligibility Q&A | User opens AI chat or taps scheme action |
-| `complaint-triage` | Claude (Anthropic) | Auto-categorise and prioritise complaints | On complaint submission |
-| `photo-analyser` | Gemini Vision (Google) | Identify civic issue type from complaint photo | On photo upload in complaint form |
-| `dedup-checker` | Gemini Vision + ChatGPT | Detect duplicate issue/vendor submissions | On new local issue submission |
-| `bio-generator` | ChatGPT (OpenAI) | Generate vendor/location bios and scheme summaries | On new scheme card render or vendor added |
-| `local-llm` | Ollama (Llama 3) | On-device fallback for offline/low-bandwidth users | When cloud API is unreachable |
-| `code-assistant` | Codex (OpenAI) | Internal: assist developers with boilerplate and API wiring | During development only |
+| Agent ID           | Model                   | Role                                                        | Trigger                                   |
+| ------------------ | ----------------------- | ----------------------------------------------------------- | ----------------------------------------- |
+| `scheme-assistant` | Claude (Anthropic)      | Conversational scheme eligibility Q&A                       | User opens AI chat or taps scheme action  |
+| `complaint-triage` | Claude (Anthropic)      | Auto-categorise and prioritise complaints                   | On complaint submission                   |
+| `photo-analyser`   | Gemini Vision (Google)  | Identify civic issue type from complaint photo              | On photo upload in complaint form         |
+| `dedup-checker`    | Gemini Vision + ChatGPT | Detect duplicate issue/vendor submissions                   | On new local issue submission             |
+| `bio-generator`    | ChatGPT (OpenAI)        | Generate vendor/location bios and scheme summaries          | On new scheme card render or vendor added |
+| `local-llm`        | Ollama (Llama 3)        | On-device fallback for offline/low-bandwidth users          | When cloud API is unreachable             |
+| `code-assistant`   | Codex (OpenAI)          | Internal: assist developers with boilerplate and API wiring | During development only                   |
 
 ---
 
@@ -30,14 +30,17 @@ CivicSense AI uses a multi-agent architecture where different AI models are assi
 **Role:** Conversational AI assistant for government scheme eligibility, document checklists, and office routing.
 
 **System Prompt Summary:**
+
 > You are CivicSense AI, a civic assistant for citizens of Hyderabad and Telangana. You help users understand which government schemes they qualify for, what documents they need, and how to apply. You speak in English, Telugu, or Hindi as requested. You have knowledge of all major Telangana state schemes (Rythu Bharosa, Aarogyasri, Kalyana Lakshmi, Indiramma Housing, etc.) and Central government schemes (PM-KISAN, PM SVANidhi, Kisan Credit Card, PM Awas Yojana, etc.). Always recommend the nearest MRO or Mee Seva centre for in-person applications. Be concise, accurate, and empathetic.
 
 **Inputs:**
+
 - User message (text)
 - User profile object `{ occupation, income, land_acres, caste, age, district, family_size }`
 - Conversation history (last 10 turns)
 
 **Outputs:**
+
 - Conversational response (text)
 - Optional structured JSON: `{ matched_schemes: [...], documents_needed: [...], nearest_office: {...} }`
 
@@ -46,19 +49,17 @@ CivicSense AI uses a multi-agent architecture where different AI models are assi
 **Fallback:** If Claude API is unavailable → route to `local-llm` (Ollama) with a simplified prompt.
 
 **Example Call:**
+
 ```javascript
-const response = await fetch("https://api.anthropic.com/v1/messages", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
+const response = await fetch('https://api.anthropic.com/v1/messages', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
-    model: "claude-sonnet-4-20250514",
+    model: 'claude-sonnet-4-20250514',
     max_tokens: 1000,
     system: SCHEME_ASSISTANT_SYSTEM_PROMPT,
-    messages: [
-      ...conversationHistory,
-      { role: "user", content: userMessage }
-    ]
-  })
+    messages: [...conversationHistory, { role: 'user', content: userMessage }],
+  }),
 });
 ```
 
@@ -70,11 +71,13 @@ const response = await fetch("https://api.anthropic.com/v1/messages", {
 **Role:** Automatically categorise a submitted complaint, assign it a priority level, and route it to the correct GHMC department.
 
 **Inputs:**
+
 - Complaint description (text)
 - Photo analysis result from `photo-analyser` (optional)
 - GPS coordinates
 
 **Outputs (JSON):**
+
 ```json
 {
   "category": "drainage",
@@ -97,10 +100,12 @@ const response = await fetch("https://api.anthropic.com/v1/messages", {
 **Role:** Analyse a complaint photo and identify the civic issue type, severity, and relevant tags.
 
 **Inputs:**
+
 - Base64-encoded image from complaint upload
 - GPS coordinates (for context)
 
 **Outputs (JSON):**
+
 ```json
 {
   "detected_issue": "pothole",
@@ -117,14 +122,19 @@ const response = await fetch("https://api.anthropic.com/v1/messages", {
 **Fallback:** If Gemini Vision is unavailable or confidence < 0.5 → skip auto-category, let user select manually.
 
 **Example Call:**
+
 ```javascript
 const result = await geminiVision.generateContent({
-  contents: [{
-    parts: [
-      { text: "Identify the civic infrastructure issue in this image. Return JSON with: detected_issue, severity (low/medium/high), confidence (0-1), tags, suggested_category." },
-      { inlineData: { mimeType: "image/jpeg", data: base64Image } }
-    ]
-  }]
+  contents: [
+    {
+      parts: [
+        {
+          text: 'Identify the civic infrastructure issue in this image. Return JSON with: detected_issue, severity (low/medium/high), confidence (0-1), tags, suggested_category.',
+        },
+        { inlineData: { mimeType: 'image/jpeg', data: base64Image } },
+      ],
+    },
+  ],
 });
 ```
 
@@ -138,18 +148,22 @@ const result = await geminiVision.generateContent({
 **Sub-agents:**
 
 #### 4a. Image Similarity (Gemini Vision)
+
 - Embeds the new photo and compares against existing issue photos within a 100m radius.
 - If cosine similarity > 0.85 → flag as probable duplicate.
 
 #### 4b. Name/Description Fuzzy Match (ChatGPT)
+
 - Uses `gpt-4o` to compare new issue description against existing issue titles.
 - Handles: spelling variants, language mixing (Hinglish/Telugu-English), abbreviations.
 
 **Inputs:**
+
 - New issue: `{ photo_base64, description, lat, lng }`
 - Candidate existing issues from DB within 200m radius
 
 **Outputs:**
+
 ```json
 {
   "is_duplicate": true,
@@ -171,10 +185,12 @@ const result = await geminiVision.generateContent({
 **Role:** Generate human-readable summaries for scheme cards (eligibility in plain language), and vendor/location bios for the local map.
 
 **Inputs:**
+
 - Raw scheme JSON `{ name, eligibility_rules, benefit_amount, documents_required }`
 - Target language: `en | te | hi`
 
 **Outputs:**
+
 - Plain-language eligibility summary (2–3 sentences)
 - Formatted document checklist (bullet list)
 - Translated content if language ≠ English (uses ChatGPT multilingual capability)
@@ -193,6 +209,7 @@ const result = await geminiVision.generateContent({
 **Deployment:** Runs on a local Node.js sidecar process on the server OR embedded in a Progressive Web App service worker for edge deployment.
 
 **Capabilities (subset of Claude agent):**
+
 - Answer basic scheme eligibility questions
 - Provide document checklists (from pre-loaded JSON corpus)
 - Respond in English only (Telugu/Hindi not supported in fallback mode)
@@ -200,7 +217,8 @@ const result = await geminiVision.generateContent({
 **Trigger:** Activated automatically when Claude API returns a 5xx error or times out after 5 seconds.
 
 **Limitation notice shown to user:**
-> *"AI Assistant is running in offline mode. Answers may be less detailed. Full AI resumes when connection is restored."*
+
+> _"AI Assistant is running in offline mode. Answers may be less detailed. Full AI resumes when connection is restored."_
 
 ---
 
@@ -212,6 +230,7 @@ const result = await geminiVision.generateContent({
 **This agent is NOT exposed to end users.** It is a development tool only.
 
 **Use cases during hackathon:**
+
 - Generate Express.js route boilerplate from endpoint spec
 - Write PostGIS radius query for issue search
 - Generate React component from wireframe description
@@ -267,13 +286,13 @@ OLLAMA_MODEL=llama3:8b
 
 ## Agent Error Handling Policy
 
-| Scenario | Behaviour |
-|---|---|
-| Claude API timeout (>5s) | Fallback to Ollama; show offline banner |
-| Gemini Vision confidence < 0.5 | Skip auto-category; user selects manually |
-| ChatGPT dedup API down | Allow submission; flag for manual dedup review |
-| All cloud APIs down | Core complaint filing and scheme browsing remain functional (static data); AI features show "temporarily unavailable" |
+| Scenario                       | Behaviour                                                                                                             |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Claude API timeout (>5s)       | Fallback to Ollama; show offline banner                                                                               |
+| Gemini Vision confidence < 0.5 | Skip auto-category; user selects manually                                                                             |
+| ChatGPT dedup API down         | Allow submission; flag for manual dedup review                                                                        |
+| All cloud APIs down            | Core complaint filing and scheme browsing remain functional (static data); AI features show "temporarily unavailable" |
 
 ---
 
-*AGENTS.md · CivicSense AI · Hackathon Edition · 2024*
+_AGENTS.md · CivicSense AI · Hackathon Edition · 2024_
