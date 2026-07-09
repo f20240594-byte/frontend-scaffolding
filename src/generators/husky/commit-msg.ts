@@ -1,4 +1,4 @@
-import type { TemplateContext } from '../utils/templates.js';
+import type { TemplateContext } from '../../utils/templates.js';
 
 export function generateHuskyCommitMsg(context: TemplateContext): string {
   return `#!/usr/bin/env sh

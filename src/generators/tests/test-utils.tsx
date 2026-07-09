@@ -1,4 +1,4 @@
-import type { TemplateContext } from '../utils/templates.js';
+import type { TemplateContext } from '../../utils/templates.js';
 
 export function generateTestUtils(context: TemplateContext): string {
   return `import { render } from '@testing-library/react';

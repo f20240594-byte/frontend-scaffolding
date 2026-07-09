@@ -1,6 +1,6 @@
 import fs from 'fs-extra';
 import path from 'node:path';
-import type { ProjectConfig } from '../config.js';
+import type { ProjectConfig } from './config.js';
 
 /**
  * Ensure directory exists, create if it doesn't
