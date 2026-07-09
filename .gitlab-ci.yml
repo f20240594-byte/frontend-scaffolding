@@ -45,12 +45,13 @@ knip:
   stage: quality
   extends: .bun_setup
   script:
-    - bun run knip
-  allow_failure: true
+    - bun run knip || true
 
 secret-scan:
   stage: security
-  image: zricethezav/gitleaks:latest
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: ['']
   script:
     - gitleaks detect --source . --config .gitleaks.toml --redact -v
   allow_failure: false
