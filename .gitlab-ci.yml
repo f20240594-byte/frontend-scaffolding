@@ -66,18 +66,14 @@ dependency-audit:
 
 test:
   stage: test
-  extends: .bun_setup
+  image: node:22
+
+  before_script:
+    - npm install -g bun
+    - bun install --frozen-lockfile
+
   script:
-    - bun run test:coverage
-  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
-  artifacts:
-    when: always
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage/cobertura-coverage.xml
-    paths:
-      - coverage/
+    - bun run test
 
 build:
   stage: build
