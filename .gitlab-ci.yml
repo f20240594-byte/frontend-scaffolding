@@ -3,9 +3,12 @@ image: oven/bun:latest
 
 stages:
   - install
-  - quality
+  - lint
+  - format
+  - type_check
   - security
   - test
+  - coverage
   - build
   - changelog
 
@@ -29,20 +32,25 @@ install:
     - echo "Dependencies installed"
 
 lint:
-  stage: quality
+  stage: lint
   extends: .bun_setup
   script:
     - bun run lint
+
+format:
+  stage: format
+  extends: .bun_setup
+  script:
     - bun run format:check
 
 typecheck:
-  stage: quality
+  stage: type_check
   extends: .bun_setup
   script:
     - bunx tsc --noEmit
 
 knip:
-  stage: quality
+  stage: type_check
   extends: .bun_setup
   script:
     - bun run knip || true
@@ -73,15 +81,30 @@ test:
     - bun install --frozen-lockfile
 
   script:
-    - bun run test
+    - bunx vitest run
 
+coverage:
+  stage: coverage
+  image: node:22
+
+  before_script:
+    - npm install -g bun
+    - bun install --frozen-lockfile
+
+  script:
+    - bun run test:coverage
+
+  artifacts:
+    paths:
+      - coverage/
+
+  allow_failure: true
 
 build:
   stage: build
   extends: .bun_setup
   script:
     - bun run build
-
 
 changelog:
   stage: changelog
