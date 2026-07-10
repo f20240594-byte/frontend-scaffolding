@@ -39,7 +39,7 @@ typecheck:
   stage: quality
   extends: .bun_setup
   script:
-    - bun run typecheck
+    - bunx tsc --noEmit
 
 knip:
   stage: quality
@@ -75,15 +75,13 @@ test:
   script:
     - bun run test
 
+
 build:
   stage: build
   extends: .bun_setup
   script:
     - bun run build
-  artifacts:
-    paths:
-      - dist/
-    expire_in: 1 week
+
 
 changelog:
   stage: changelog
