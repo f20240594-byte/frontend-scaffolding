@@ -45,3 +45,8 @@ builds/
 cache/
 dist/
 coverage/
+
+# Locally generated scaffold output (see CONTRIBUTING.md "Try the Generator Locally").
+# Generate throwaway test projects under sandbox/ so they are never committed.
+/sandbox/
+/demo-app/
