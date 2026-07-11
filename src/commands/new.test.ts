@@ -37,4 +37,12 @@ describe('commandNew --dry-run', () => {
     expect(output).toContain('src/main.tsx');
     expect(output).toMatch(/file\(s\) would be created/);
   });
+
+  it('logs per-file detail when verbose', async () => {
+    const logSpy = vi.spyOn(console, 'log');
+    const config = getDefaultConfig('minimal', 'dry-app');
+    await commandNew(config, true, { dryRun: true, verbose: true });
+    const output = logSpy.mock.calls.map((c) => String(c[0])).join('\n');
+    expect(output).toMatch(/would write .*package\.json \(\d+ bytes\)/);
+  });
 });
