@@ -38,6 +38,7 @@ import { generateLabel } from '../generators/components/ui/label.js';
 import { generateCard } from '../generators/components/ui/card.js';
 import { generateTabs } from '../generators/components/ui/tabs.js';
 import { generateLoginPage } from '../generators/pages/login-page.js';
+import { generateNotFoundPage } from '../generators/pages/not-found-page.js';
 import { generateDashboardPage } from '../generators/pages/dashboard-page.js';
 import { generateGlobalCss } from '../generators/styles/global-css.js';
 import { generateI18nConfig } from '../generators/i18n/config.js';
@@ -84,7 +85,7 @@ export async function commandNew(
   const gen: GenContext = { projectPath, dryRun, planned, spinner, emit };
 
   try {
-    // Check if directory already exists (irrelevant in dry-run — nothing is written)
+    // Check if directory already exists (irrelevant in dry-run â€” nothing is written)
     if (!dryRun && (await fs.pathExists(projectPath))) {
       spinner.fail(pc.red(`Directory "${config.projectName}" already exists`));
       process.exit(1);
@@ -93,7 +94,7 @@ export async function commandNew(
     if (dryRun) {
       console.log(
         pc.cyan(
-          `\n  Dry run for "${config.projectName}" — previewing files, nothing will be written.\n`,
+          `\n  Dry run for "${config.projectName}" â€” previewing files, nothing will be written.\n`,
         ),
       );
     } else {
@@ -326,6 +327,10 @@ async function generatePages(gen: GenContext, context: TemplateContext): Promise
     files.push(['src/pages/DashboardPage.tsx', generateDashboardPage(context)]);
   }
 
+  if (context.useRouter) {
+    files.push(['src/pages/NotFoundPage.tsx', generateNotFoundPage(context)]);
+  }
+
   for (const [filePath, content] of files) {
     await gen.emit(filePath, content);
   }
@@ -359,7 +364,7 @@ async function generateGitHooks(gen: GenContext, context: TemplateContext): Prom
 
   for (const [filePath, content] of files) {
     await gen.emit(filePath, content);
-    // Make hooks executable (skipped in dry run — nothing was written)
+    // Make hooks executable (skipped in dry run â€” nothing was written)
     if (!gen.dryRun) {
       await fs.chmod(path.join(gen.projectPath, filePath), 0o755);
     }

@@ -63,6 +63,9 @@ import { NotificationProvider } from './contexts/NotificationContext'`
   const notificationProvider = context.includeAuth ? 'NotificationProvider' : '';
 
   const loginPageImport = context.includeLogin ? `import LoginPage from './pages/LoginPage'` : '';
+  const notFoundPageImport = context.useRouter
+    ? `import NotFoundPage from './pages/NotFoundPage'`
+    : '';
   const protectedRouteImport = context.includeAuth
     ? `import { ProtectedRoute } from './components/ProtectedRoute'`
     : '';
@@ -102,7 +105,7 @@ import { NotificationProvider } from './contexts/NotificationContext'`
           ${context.includeAuth ? `</ProtectedRoute>` : ''}
         }
       />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }`;
@@ -118,7 +121,7 @@ import { NotificationProvider } from './contexts/NotificationContext'`
           </AppLayout>
         }
       />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }`;
@@ -131,6 +134,7 @@ import { ThemeProvider } from './contexts/ThemeContext'
 ${context.includeLogin ? loginPageImport : ''}
 import DashboardPage from './pages/DashboardPage'
 ${protectedRouteImport}
+${notFoundPageImport}
 import { AppLayout } from './components/AppLayout'
 ${
   context.useQuery
