@@ -175,7 +175,7 @@ async function generateConfigFiles(
 
   if (context.useTypescript) {
     files.push(['eslint.config.js', generateEslintConfig(context)]);
-    files.push(['prettierrc', generatePrettierConfig(context)]);
+    files.push(['.prettierrc', generatePrettierConfig(context)]);
   }
 
   if (context.includeTesting) {

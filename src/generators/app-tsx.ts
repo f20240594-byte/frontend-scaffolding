@@ -3,7 +3,8 @@ import type { TemplateContext } from '../utils/templates.js';
 export function generateAppTsx(context: TemplateContext): string {
   // Minimal preset - basic React
   if (!context.useRouter && !context.useQuery) {
-    return `import { useState } from 'react'
+    if (context.useTailwind) {
+      return `import { useState } from 'react'
 
 function App() {
   const [count, setCount] = useState(0)
@@ -14,9 +15,34 @@ function App() {
         <h1 className="text-4xl font-bold mb-4">Welcome to ${context.projectName}</h1>
         <p className="text-gray-600 mb-4">${context.description}</p>
         <button
-          onClick={() => setCount(count => count + 1)}
+          onClick={() => setCount((count) => count + 1)}
           className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
         >
+          Count is {count}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export default App
+`;
+    }
+
+    // No Tailwind in this preset: don't emit Tailwind classNames that
+    // won't resolve to anything. Use plain inline styles instead so the
+    // generated app looks intentional rather than unstyled/broken.
+    return `import { useState } from 'react'
+
+function App() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ textAlign: 'center' }}>
+        <h1>Welcome to ${context.projectName}</h1>
+        <p>${context.description}</p>
+        <button onClick={() => setCount((count) => count + 1)}>
           Count is {count}
         </button>
       </div>
@@ -70,9 +96,9 @@ import { NotificationProvider } from './contexts/NotificationContext'`
         path="/"
         element={
           ${context.includeAuth ? `<ProtectedRoute>` : ''}
-            <AppLayout>
-              <DashboardPage />
-            </AppLayout>
+          <AppLayout>
+            <DashboardPage />
+          </AppLayout>
           ${context.includeAuth ? `</ProtectedRoute>` : ''}
         }
       />
@@ -124,15 +150,15 @@ ${appRoutesContent}
 function App() {
   return (
     ${context.useQuery ? `<QueryClientProvider client={queryClient}>` : ''}
-      <BrowserRouter>
-        <ThemeProvider>
-          ${context.includeAuth ? `<${authProvider}>` : ''}
-            ${context.includeAuth ? `<${notificationProvider}>` : ''}
-            <AppRoutes />
-          ${context.includeAuth ? `</${notificationProvider}>` : ''}
-          ${context.includeAuth ? `</${authProvider}>` : ''}
-        </ThemeProvider>
-      </BrowserRouter>
+    <BrowserRouter>
+      <ThemeProvider>
+        ${context.includeAuth ? `<${authProvider}>` : ''}
+        ${context.includeAuth ? `<${notificationProvider}>` : ''}
+        <AppRoutes />
+        ${context.includeAuth ? `</${notificationProvider}>` : ''}
+        ${context.includeAuth ? `</${authProvider}>` : ''}
+      </ThemeProvider>
+    </BrowserRouter>
     ${context.useQuery ? `</QueryClientProvider>` : ''}
   )
 }
