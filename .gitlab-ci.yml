@@ -37,11 +37,25 @@ lint:
   script:
     - bunx eslint .
 
+oxlint:
+  stage: lint
+  extends: .bun_setup
+  script:
+    - bunx oxlint .
+  allow_failure: true
+
 format:
   stage: format
   extends: .bun_setup
   script:
     - bunx prettier --check .
+
+biome:
+  stage: format
+  extends: .bun_setup
+  script:
+    - bunx biome lint .
+  allow_failure: true
 
 typecheck:
   stage: type_check
