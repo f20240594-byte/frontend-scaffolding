@@ -35,6 +35,22 @@ bun run dev
 
 ---
 
+### 4. Try the Generator Locally
+
+To scaffold a throwaway project and test your changes, generate it inside the
+git-ignored `sandbox/` directory so it is never committed or scanned by tooling
+such as knip:
+
+```bash
+mkdir -p sandbox && cd sandbox
+bun ../src/index.ts new my-test-app --yes --preset full
+```
+
+Both `sandbox/` and `demo-app/` are listed in `.gitignore`. Do not commit
+generated projects.
+
+---
+
 ## Development Workflow
 
 Create a new branch before making changes.
