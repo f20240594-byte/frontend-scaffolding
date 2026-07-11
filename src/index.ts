@@ -22,10 +22,14 @@ cli
   .command('[project-name]', 'Create a new project')
   .option('-p, --preset <preset>', 'Project preset (minimal|standard|full)')
   .option('--dry-run', 'Preview the files that would be generated without writing anything')
+  .option('-v, --verbose', 'Print every file written and command executed')
   .action(
-    async (projectName: string | undefined, options: { preset?: string; dryRun?: boolean }) => {
+    async (
+      projectName: string | undefined,
+      options: { preset?: string; dryRun?: boolean; verbose?: boolean },
+    ) => {
       const config = await promptForProject(options.preset);
-      await commandNew(config, false, { dryRun: options.dryRun });
+      await commandNew(config, false, { dryRun: options.dryRun, verbose: options.verbose });
     },
   );
 
@@ -35,15 +39,19 @@ cli
   .option('-p, --preset <preset>', 'Project preset (minimal|standard|full)')
   .option('-y, --yes', 'Use defaults for all prompts')
   .option('--dry-run', 'Preview the files that would be generated without writing anything')
+  .option('-v, --verbose', 'Print every file written and command executed')
   .action(
-    async (projectName: string, options: { preset?: string; yes?: boolean; dryRun?: boolean }) => {
+    async (
+      projectName: string,
+      options: { preset?: string; yes?: boolean; dryRun?: boolean; verbose?: boolean },
+    ) => {
       const preset = (options.preset || 'standard') as 'minimal' | 'standard' | 'full';
       const config = options.yes
         ? getDefaultConfig(preset, projectName)
         : await promptForProject(options.preset);
       // Override project name from argument
       config.projectName = projectName;
-      await commandNew(config, options.yes, { dryRun: options.dryRun });
+      await commandNew(config, options.yes, { dryRun: options.dryRun, verbose: options.verbose });
     },
   );
 

@@ -51,6 +51,8 @@ import { generateHuskyCommitMsg } from '../generators/husky/commit-msg.js';
 export interface CommandNewOptions {
   /** Preview the files that would be generated without writing anything. */
   dryRun?: boolean;
+  /** Print every file written and every command executed. */
+  verbose?: boolean;
 }
 
 type EmitFn = (relPath: string, content: string) => Promise<void>;
@@ -58,6 +60,7 @@ type EmitFn = (relPath: string, content: string) => Promise<void>;
 interface GenContext {
   projectPath: string;
   dryRun: boolean;
+  verbose: boolean;
   planned: string[];
   spinner: Ora;
   emit: EmitFn;
@@ -69,9 +72,15 @@ export async function commandNew(
   options: CommandNewOptions = {},
 ): Promise<void> {
   const dryRun = options.dryRun ?? false;
+  const verbose = options.verbose ?? false;
   const projectPath = getProjectPath(config.projectName);
   const spinner = ora();
   const planned: string[] = [];
+
+  // Verbose command logger: echoes a shell-style line before running a step.
+  const logCommand = (command: string): void => {
+    if (verbose) console.log(pc.gray(`  $ ${command}`));
+  };
 
   // Central file sink: records every intended file, and only touches disk
   // outside of dry-run mode.
@@ -80,8 +89,12 @@ export async function commandNew(
     if (!dryRun) {
       await writeFile(path.join(projectPath, relPath), content);
     }
+    if (verbose) {
+      const label = dryRun ? 'would write' : 'write';
+      console.log(pc.gray(`  ${label} ${relPath} (${content.length} bytes)`));
+    }
   };
-  const gen: GenContext = { projectPath, dryRun, planned, spinner, emit };
+  const gen: GenContext = { projectPath, dryRun, verbose, planned, spinner, emit };
 
   try {
     // Check if directory already exists (irrelevant in dry-run — nothing is written)
@@ -164,7 +177,8 @@ export async function commandNew(
     // Initialize git
     spinner.start('Initializing git repository...');
     try {
-      execSync('git init', { cwd: projectPath, stdio: 'ignore' });
+      logCommand('git init');
+      execSync('git init', { cwd: projectPath, stdio: verbose ? 'inherit' : 'ignore' });
       spinner.succeed('Git repository initialized');
     } catch {
       spinner.warn('Git initialization failed (git may not be installed)');
@@ -173,7 +187,8 @@ export async function commandNew(
     // Install dependencies
     spinner.start('Installing dependencies...');
     try {
-      execSync('bun install', { cwd: projectPath, stdio: 'ignore' });
+      logCommand('bun install');
+      execSync('bun install', { cwd: projectPath, stdio: verbose ? 'inherit' : 'ignore' });
       spinner.succeed('Dependencies installed');
     } catch {
       spinner.warn('Dependency installation failed. Run "bun install" manually.');
@@ -183,7 +198,8 @@ export async function commandNew(
     if (templateContext.useHusky) {
       spinner.start('Setting up git hooks...');
       try {
-        execSync('bun run prepare', { cwd: projectPath, stdio: 'ignore' });
+        logCommand('bun run prepare');
+        execSync('bun run prepare', { cwd: projectPath, stdio: verbose ? 'inherit' : 'ignore' });
         spinner.succeed('Git hooks configured');
       } catch {
         spinner.warn('Husky setup failed. Run "bun run prepare" manually.');
