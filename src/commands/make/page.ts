@@ -2,6 +2,8 @@ import path from 'node:path';
 import pc from 'picocolors';
 import ora from 'ora';
 import fs from 'fs-extra';
+import { resolveTemplate } from '../../utils/overrides.js';
+import type { TemplateContext } from '../../utils/templates.js';
 
 export async function commandMakePage(
   name: string,
@@ -24,9 +26,9 @@ export async function commandMakePage(
 
     const pkg = await fs.readJson(pkgPath);
 
-    // Capitalize first letter for component name
+    // Capitalize first letter for component name (React components are PascalCase)
     const componentName = name.charAt(0).toUpperCase() + name.slice(1);
-    const fileName = name.endsWith('Page') ? name : `${name}Page`;
+    const fileName = componentName.endsWith('Page') ? componentName : `${componentName}Page`;
 
     spinner.start(`Generating ${fileName}...`);
 
@@ -48,10 +50,32 @@ export default function ${componentName}() {
 }
 `;
 
-    await fs.writeFile(path.join(projectPath, `src/pages/${fileName}.tsx`), pageContent);
+    // Prefer a user override in .sfs/templates/pages/ over the built-in template.
+    const context = {
+      projectName: pkg.name || 'project',
+      packageName: pkg.name,
+      componentName,
+      pageName: name,
+      fileName,
+      timestamp: new Date().toISOString(),
+      year: new Date().getFullYear().toString(),
+    } as TemplateContext;
+
+    const { content, overridden, source } = await resolveTemplate(
+      projectPath,
+      'pages',
+      [fileName, componentName, 'page'],
+      context,
+      pageContent,
+    );
+
+    await fs.writeFile(path.join(projectPath, `src/pages/${fileName}.tsx`), content);
 
     spinner.succeed(`${fileName} generated`);
     console.log(pc.green(`  ✓ ${fileName} created`));
+    if (overridden && source) {
+      console.log(pc.gray(`    (from custom template ${path.relative(projectPath, source)})`));
+    }
     console.log(pc.cyan(`\n  Next: Add route to App.tsx:`));
     console.log(pc.gray(`    <Route path="/${name.toLowerCase()}" element={<${fileName} />} />`));
   } catch (error) {

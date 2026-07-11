@@ -97,25 +97,34 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setError(null);
       setIsLoading(true);
       try {
-        // ⚠️ HARDCODED CREDENTIALS FOR DEVELOPMENT ONLY ⚠️
-        // TODO: Replace with real API authentication
-        // Temporary credentials: username="swecha", password="freedom123"
-        if (credentials.phone_number === 'swecha' && credentials.password === 'freedom123') {
-          // Mock successful login with fake token
-          const fakeToken = 'dev-token-' + Date.now();
-          setAuthToken(fakeToken);
-          // Mock user data
+        // Optional development-only auth bypass. Disabled by default.
+        // To enable, set the following in your .env (never in production):
+        //   VITE_ENABLE_DEV_AUTH=true
+        //   VITE_DEV_AUTH_USERNAME=<your dev username>
+        //   VITE_DEV_AUTH_PASSWORD=<your dev password>
+        // No credentials are hardcoded in source.
+        const devAuthEnabled = import.meta.env.VITE_ENABLE_DEV_AUTH === 'true';
+        const devAuthUser = import.meta.env.VITE_DEV_AUTH_USERNAME;
+        const devAuthPass = import.meta.env.VITE_DEV_AUTH_PASSWORD;
+        if (
+          devAuthEnabled &&
+          devAuthUser &&
+          devAuthPass &&
+          credentials.phone_number === devAuthUser &&
+          credentials.password === devAuthPass
+        ) {
+          // Mock successful login with a fake token for local development.
+          const devToken = 'dev-token-' + Date.now();
+          setAuthToken(devToken);
           setUser({
             id: '1',
-            name: 'Development User',
-            email: 'dev@example.com',
-            phone_number: 'swecha',
+            user_name: 'Development User',
+            user_phone_no: devAuthUser,
             roles: ['admin', 'user'],
           });
           setIsLoading(false);
           return;
         }
-        // ⚠️ END HARDCODED SECTION ⚠️
 
         const response = await apiLogin(credentials);
         setAuthToken(response.access_token);
