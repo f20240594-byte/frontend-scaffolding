@@ -21,25 +21,31 @@ cli.version('0.1.0').help();
 cli
   .command('[project-name]', 'Create a new project')
   .option('-p, --preset <preset>', 'Project preset (minimal|standard|full)')
-  .action(async (projectName: string | undefined, options: { preset?: string }) => {
-    const config = await promptForProject(options.preset);
-    await commandNew(config);
-  });
+  .option('--dry-run', 'Preview the files that would be generated without writing anything')
+  .action(
+    async (projectName: string | undefined, options: { preset?: string; dryRun?: boolean }) => {
+      const config = await promptForProject(options.preset);
+      await commandNew(config, false, { dryRun: options.dryRun });
+    },
+  );
 
 // sfs new:explicit <project-name>
 cli
   .command('new <project-name>', 'Create a new project')
   .option('-p, --preset <preset>', 'Project preset (minimal|standard|full)')
   .option('-y, --yes', 'Use defaults for all prompts')
-  .action(async (projectName: string, options: { preset?: string; yes?: boolean }) => {
-    const preset = (options.preset || 'standard') as 'minimal' | 'standard' | 'full';
-    const config = options.yes
-      ? getDefaultConfig(preset, projectName)
-      : await promptForProject(options.preset);
-    // Override project name from argument
-    config.projectName = projectName;
-    await commandNew(config, options.yes);
-  });
+  .option('--dry-run', 'Preview the files that would be generated without writing anything')
+  .action(
+    async (projectName: string, options: { preset?: string; yes?: boolean; dryRun?: boolean }) => {
+      const preset = (options.preset || 'standard') as 'minimal' | 'standard' | 'full';
+      const config = options.yes
+        ? getDefaultConfig(preset, projectName)
+        : await promptForProject(options.preset);
+      // Override project name from argument
+      config.projectName = projectName;
+      await commandNew(config, options.yes, { dryRun: options.dryRun });
+    },
+  );
 
 // sfs make:auth
 cli.command('make:auth', 'Generate authentication system').action(async () => {

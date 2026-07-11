@@ -48,24 +48,60 @@ import { generateTestUtils } from '../generators/tests/test-utils.js';
 import { generateHuskyPreCommit } from '../generators/husky/pre-commit.js';
 import { generateHuskyCommitMsg } from '../generators/husky/commit-msg.js';
 
+export interface CommandNewOptions {
+  /** Preview the files that would be generated without writing anything. */
+  dryRun?: boolean;
+}
+
+type EmitFn = (relPath: string, content: string) => Promise<void>;
+
+interface GenContext {
+  projectPath: string;
+  dryRun: boolean;
+  planned: string[];
+  spinner: Ora;
+  emit: EmitFn;
+}
+
 export async function commandNew(
   config: PromptResult,
   skipPrompts: boolean = false,
+  options: CommandNewOptions = {},
 ): Promise<void> {
+  const dryRun = options.dryRun ?? false;
   const projectPath = getProjectPath(config.projectName);
   const spinner = ora();
+  const planned: string[] = [];
+
+  // Central file sink: records every intended file, and only touches disk
+  // outside of dry-run mode.
+  const emit: EmitFn = async (relPath, content) => {
+    planned.push(relPath);
+    if (!dryRun) {
+      await writeFile(path.join(projectPath, relPath), content);
+    }
+  };
+  const gen: GenContext = { projectPath, dryRun, planned, spinner, emit };
 
   try {
-    // Check if directory already exists
-    if (await fs.pathExists(projectPath)) {
+    // Check if directory already exists (irrelevant in dry-run — nothing is written)
+    if (!dryRun && (await fs.pathExists(projectPath))) {
       spinner.fail(pc.red(`Directory "${config.projectName}" already exists`));
       process.exit(1);
     }
 
-    // Create project directory
-    spinner.start('Creating project directory...');
-    await ensureDir(projectPath);
-    spinner.succeed('Project directory created');
+    if (dryRun) {
+      console.log(
+        pc.cyan(
+          `\n  Dry run for "${config.projectName}" — previewing files, nothing will be written.\n`,
+        ),
+      );
+    } else {
+      // Create project directory
+      spinner.start('Creating project directory...');
+      await ensureDir(projectPath);
+      spinner.succeed('Project directory created');
+    }
 
     // Build full project configuration
     const projectConfig: ProjectConfig = {
@@ -81,33 +117,48 @@ export async function commandNew(
     };
 
     // Create package.json
-    spinner.start('Generating package.json...');
-    const packageJson = generatePackageJson(templateContext);
-    await writeFile(path.join(projectPath, 'package.json'), packageJson);
-    spinner.succeed('package.json created');
+    if (!dryRun) spinner.start('Generating package.json...');
+    await emit('package.json', generatePackageJson(templateContext));
+    if (!dryRun) spinner.succeed('package.json created');
 
     // Generate config files
-    await generateConfigFiles(projectPath, templateContext, spinner);
+    await generateConfigFiles(gen, templateContext);
 
     // Generate source files
-    await generateSourceFiles(projectPath, templateContext, spinner);
+    await generateSourceFiles(gen, templateContext);
 
     // Generate UI components (if Tailwind or UI selected)
     if (templateContext.useTailwind || templateContext.useUI) {
-      await generateUIComponents(projectPath, templateContext, spinner);
+      await generateUIComponents(gen, templateContext);
     }
 
     // Generate pages
-    await generatePages(projectPath, templateContext, spinner);
+    await generatePages(gen, templateContext);
 
     // Generate test files
     if (templateContext.includeTesting) {
-      await generateTestFiles(projectPath, templateContext, spinner);
+      await generateTestFiles(gen, templateContext);
     }
 
     // Generate git hooks (if Husky selected)
     if (templateContext.useHusky) {
-      await generateGitHooks(projectPath, templateContext, spinner);
+      await generateGitHooks(gen, templateContext);
+    }
+
+    // Dry run: print the planned file list and stop before any side effects.
+    if (dryRun) {
+      const sorted = [...planned].sort();
+      console.log(
+        pc.cyan(`  ${sorted.length} file(s) would be created in ${config.projectName}/:\n`),
+      );
+      for (const relPath of sorted) {
+        console.log(pc.gray(`    ${config.projectName}/${relPath}`));
+      }
+      const followUps = ['git init', 'bun install'];
+      if (templateContext.useHusky) followUps.push('husky setup');
+      console.log(pc.gray(`\n  Skipped in dry run: ${followUps.join(', ')}.`));
+      console.log();
+      return;
     }
 
     // Initialize git
@@ -154,12 +205,8 @@ export async function commandNew(
   }
 }
 
-async function generateConfigFiles(
-  projectPath: string,
-  context: TemplateContext,
-  spinner: Ora,
-): Promise<void> {
-  spinner.start('Generating config files...');
+async function generateConfigFiles(gen: GenContext, context: TemplateContext): Promise<void> {
+  gen.spinner.start('Generating config files...');
 
   const files: Array<[string, string]> = [
     ['index.html', generateIndexHtml(context)],
@@ -199,23 +246,14 @@ async function generateConfigFiles(
   }
 
   for (const [filePath, content] of files) {
-    await writeFile(path.join(projectPath, filePath), content);
+    await gen.emit(filePath, content);
   }
 
-  spinner.succeed('Config files generated');
+  gen.spinner.succeed('Config files generated');
 }
 
-async function generateSourceFiles(
-  projectPath: string,
-  context: TemplateContext,
-  spinner: Ora,
-): Promise<void> {
-  spinner.start('Generating source files...');
-
-  await ensureDir(path.join(projectPath, 'src/lib'));
-  await ensureDir(path.join(projectPath, 'src/contexts'));
-  await ensureDir(path.join(projectPath, 'src/components'));
-  await ensureDir(path.join(projectPath, 'src/styles'));
+async function generateSourceFiles(gen: GenContext, context: TemplateContext): Promise<void> {
+  gen.spinner.start('Generating source files...');
 
   const files: Array<[string, string]> = [
     ['src/main.tsx', generateMainTsx(context)],
@@ -238,8 +276,6 @@ async function generateSourceFiles(
   }
 
   if (context.useI18n) {
-    await ensureDir(path.join(projectPath, 'src/locales/en'));
-    await ensureDir(path.join(projectPath, 'src/locales/es'));
     files.push(['src/lib/i18n.ts', generateI18nConfig(context)]);
     files.push(['src/locales/en/common.json', generateEnLocale(context)]);
     files.push(['src/locales/es/common.json', generateEsLocale(context)]);
@@ -247,20 +283,14 @@ async function generateSourceFiles(
   }
 
   for (const [filePath, content] of files) {
-    await writeFile(path.join(projectPath, filePath), content);
+    await gen.emit(filePath, content);
   }
 
-  spinner.succeed('Source files generated');
+  gen.spinner.succeed('Source files generated');
 }
 
-async function generateUIComponents(
-  projectPath: string,
-  context: TemplateContext,
-  spinner: Ora,
-): Promise<void> {
-  spinner.start('Generating UI components...');
-
-  await ensureDir(path.join(projectPath, 'src/components/ui'));
+async function generateUIComponents(gen: GenContext, context: TemplateContext): Promise<void> {
+  gen.spinner.start('Generating UI components...');
 
   const files: Array<[string, string]> = [
     ['src/components/ui/button.tsx', generateButton(context)],
@@ -277,20 +307,14 @@ async function generateUIComponents(
   }
 
   for (const [filePath, content] of files) {
-    await writeFile(path.join(projectPath, filePath), content);
+    await gen.emit(filePath, content);
   }
 
-  spinner.succeed('UI components generated');
+  gen.spinner.succeed('UI components generated');
 }
 
-async function generatePages(
-  projectPath: string,
-  context: TemplateContext,
-  spinner: Ora,
-): Promise<void> {
-  spinner.start('Generating pages...');
-
-  await ensureDir(path.join(projectPath, 'src/pages'));
+async function generatePages(gen: GenContext, context: TemplateContext): Promise<void> {
+  gen.spinner.start('Generating pages...');
 
   const files: Array<[string, string]> = [];
 
@@ -303,20 +327,14 @@ async function generatePages(
   }
 
   for (const [filePath, content] of files) {
-    await writeFile(path.join(projectPath, filePath), content);
+    await gen.emit(filePath, content);
   }
 
-  spinner.succeed(`${files.length} page(s) generated`);
+  gen.spinner.succeed(`${files.length} page(s) generated`);
 }
 
-async function generateTestFiles(
-  projectPath: string,
-  context: TemplateContext,
-  spinner: Ora,
-): Promise<void> {
-  spinner.start('Generating test files...');
-
-  await ensureDir(path.join(projectPath, 'tests'));
+async function generateTestFiles(gen: GenContext, context: TemplateContext): Promise<void> {
+  gen.spinner.start('Generating test files...');
 
   const files: Array<[string, string]> = [
     ['tests/setup.ts', generateTestsSetup(context)],
@@ -324,20 +342,14 @@ async function generateTestFiles(
   ];
 
   for (const [filePath, content] of files) {
-    await writeFile(path.join(projectPath, filePath), content);
+    await gen.emit(filePath, content);
   }
 
-  spinner.succeed('Test files generated');
+  gen.spinner.succeed('Test files generated');
 }
 
-async function generateGitHooks(
-  projectPath: string,
-  context: TemplateContext,
-  spinner: Ora,
-): Promise<void> {
-  spinner.start('Generating git hooks...');
-
-  await ensureDir(path.join(projectPath, '.husky'));
+async function generateGitHooks(gen: GenContext, context: TemplateContext): Promise<void> {
+  gen.spinner.start('Generating git hooks...');
 
   const files: Array<[string, string]> = [['.husky/pre-commit', generateHuskyPreCommit(context)]];
 
@@ -346,12 +358,14 @@ async function generateGitHooks(
   }
 
   for (const [filePath, content] of files) {
-    await writeFile(path.join(projectPath, filePath), content);
-    // Make hooks executable
-    await fs.chmod(path.join(projectPath, filePath), 0o755);
+    await gen.emit(filePath, content);
+    // Make hooks executable (skipped in dry run — nothing was written)
+    if (!gen.dryRun) {
+      await fs.chmod(path.join(gen.projectPath, filePath), 0o755);
+    }
   }
 
-  spinner.succeed('Git hooks generated');
+  gen.spinner.succeed('Git hooks generated');
 }
 
 // Helper functions for tsconfig variants
