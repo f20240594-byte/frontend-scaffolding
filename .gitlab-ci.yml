@@ -83,9 +83,9 @@ dependency-audit:
   stage: security
   extends: .bun_setup
   script:
-    - npm install --package-lock-only --ignore-scripts
-    - npm audit --audit-level=moderate || true
-    - bun audit || true
+    # The oven/bun image ships no npm; use bun's native audit. `|| true` keeps
+    # this advisory job green while still surfacing advisories in the log.
+    - bun audit --audit-level=moderate || true
   allow_failure: true
 
 test:
