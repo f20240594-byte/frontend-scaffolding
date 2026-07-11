@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 import cac from 'cac';
+import { checkRuntimeVersion } from './utils/runtime-check.js';
 import pc from 'picocolors';
 import { promptForProject, getDefaultConfig } from './utils/prompts.js';
 import { commandNew } from './commands/new.js';
@@ -9,6 +10,8 @@ import { commandMakeDashboard } from './commands/make/dashboard.js';
 import { commandMakePage } from './commands/make/page.js';
 import { commandList } from './commands/list.js';
 import { commandTemplatesInit } from './commands/templates.js';
+
+checkRuntimeVersion();
 
 const cli = cac('sfs');
 
