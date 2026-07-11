@@ -83,7 +83,9 @@ dependency-audit:
   stage: security
   extends: .bun_setup
   script:
-    - bunx audit-ci --moderate || bun audit || true
+    - npm install --package-lock-only --ignore-scripts
+    - npm audit --audit-level=moderate || true
+    - bun audit || true
   allow_failure: true
 
 test:
