@@ -1,6 +1,7 @@
 import p from 'prompts';
 import pc from 'picocolors';
 import validateNpmName from 'validate-npm-package-name';
+import { loadUserConfig, BOOLEAN_KEYS } from './user-config.js';
 
 export type PromptResult = {
   projectName: string;
@@ -33,9 +34,36 @@ export type PromptResult = {
 };
 
 /**
- * Get default configuration based on preset
+ * Get the default configuration for a preset, with the user's saved defaults
+ * (~/.sfsrc) overlaid on top.
  */
 export function getDefaultConfig(
+  preset: 'minimal' | 'standard' | 'full' = 'standard',
+  projectName: string = 'my-app',
+): PromptResult {
+  return applyUserDefaults(buildPresetConfig(preset, projectName));
+}
+
+/** Overlay the user's saved defaults (~/.sfsrc) onto a preset configuration. */
+function applyUserDefaults(config: PromptResult): PromptResult {
+  const user = loadUserConfig();
+  const merged: PromptResult = { ...config };
+  if (user.author !== undefined) merged.author = user.author;
+  if (user.description !== undefined) merged.description = user.description;
+  const writable = merged as unknown as Record<string, boolean>;
+  for (const key of BOOLEAN_KEYS) {
+    const value = user[key];
+    if (value !== undefined) {
+      writable[key] = value;
+    }
+  }
+  return merged;
+}
+
+/**
+ * Build the default configuration for a preset (before user overrides).
+ */
+function buildPresetConfig(
   preset: 'minimal' | 'standard' | 'full' = 'standard',
   projectName: string = 'my-app',
 ): PromptResult {
@@ -118,6 +146,14 @@ function isValidProjectName(name: string): boolean {
 export async function promptForProject(presetArg?: string): Promise<PromptResult> {
   console.log(pc.cyan('\n  Welcome to SFS - Simple Frontend Scaffolder\n'));
 
+  // Load saved defaults (~/.sfsrc) to pre-fill prompts.
+  const userConfig = loadUserConfig();
+  const presetOrder = ['minimal', 'standard', 'full'] as const;
+  const presetInitial =
+    userConfig.preset && presetOrder.includes(userConfig.preset)
+      ? presetOrder.indexOf(userConfig.preset)
+      : 1;
+
   // Step 1: Choose preset or customize
   const { customize } = await p({
     type: 'confirm',
@@ -142,7 +178,7 @@ export async function promptForProject(presetArg?: string): Promise<PromptResult
         },
         { title: 'Full - + Auth, i18n, Dev Tools (Husky, commitlint, etc)', value: 'full' },
       ],
-      initial: 1,
+      initial: presetInitial,
     });
     config = getDefaultConfig(preset);
   } else {
@@ -170,14 +206,14 @@ export async function promptForProject(presetArg?: string): Promise<PromptResult
     type: 'text',
     name: 'description',
     message: 'Description:',
-    initial: 'A modern frontend application',
+    initial: userConfig.description ?? 'A modern frontend application',
   });
 
   const { author } = await p({
     type: 'text',
     name: 'author',
     message: 'Author:',
-    initial: '',
+    initial: userConfig.author ?? '',
   });
 
   config.projectName = projectName.trim();
