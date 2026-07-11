@@ -9,14 +9,17 @@ export function generateDashboardPage(context: TemplateContext): string {
   const useRoleBasedConditionals = useAuth && context.dashboardRoles.length > 0;
 
   // Generate role tabs
-  const roleTabs = roles.map((role, index) => {
-    if (useRoleBasedConditionals) {
-      return `  ${index > 0 ? '          ' : ''}{dashboardRoles.includes('${role}') && (
+  const roleTabs = roles
+    .map((role, index) => {
+      if (useRoleBasedConditionals) {
+        return `  ${index > 0 ? '          ' : ''}{dashboardRoles.includes('${role}') && (
             <TabsContent
               value="${role}"
               className="space-y-6 animate-in fade-in duration-300"
             >
-              ${useCardAndTabs ? `<Card className="border-primary/20 bg-gradient-to-br from-primary/5">
+              ${
+                useCardAndTabs
+                  ? `<Card className="border-primary/20 bg-gradient-to-br from-primary/5">
                 <CardHeader>
                   <CardTitle>${role.charAt(0).toUpperCase() + role.slice(1)} Dashboard</CardTitle>
                   <CardDescription>
@@ -25,32 +28,40 @@ export function generateDashboardPage(context: TemplateContext): string {
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground">
-                    ${role === 'admin'
+                    ${
+                      role === 'admin'
+                        ? 'Manage your application settings and view analytics.'
+                        : role === 'moderator'
+                          ? 'Moderate content and manage users.'
+                          : `Access your ${role} dashboard and resources.`
+                    }
+                  </p>
+                </CardContent>
+              </Card>`
+                  : `<div className="p-6 border rounded-lg bg-card">
+                <h2 className="text-2xl font-bold mb-2">${role.charAt(0).toUpperCase() + role.slice(1)} Dashboard</h2>
+                <p className="text-muted-foreground">
+                  ${
+                    role === 'admin'
                       ? 'Manage your application settings and view analytics.'
                       : role === 'moderator'
                         ? 'Moderate content and manage users.'
-                        : `Access your ${role} dashboard and resources.`}
-                  </p>
-                </CardContent>
-              </Card>` : `<div className="p-6 border rounded-lg bg-card">
-                <h2 className="text-2xl font-bold mb-2">${role.charAt(0).toUpperCase() + role.slice(1)} Dashboard</h2>
-                <p className="text-muted-foreground">
-                  ${role === 'admin'
-                    ? 'Manage your application settings and view analytics.'
-                    : role === 'moderator'
-                      ? 'Moderate content and manage users.'
-                      : `Access your ${role} dashboard and resources.`}
+                        : `Access your ${role} dashboard and resources.`
+                  }
                 </p>
-              </div>`}
+              </div>`
+              }
             </TabsContent>
           )}`;
-    } else {
-      // No conditional - just render directly
-      return `  ${index > 0 ? '          ' : ''}<TabsContent
+      } else {
+        // No conditional - just render directly
+        return `  ${index > 0 ? '          ' : ''}<TabsContent
               value="${role}"
               className="space-y-6 animate-in fade-in duration-300"
             >
-              ${useCardAndTabs ? `<Card className="border-primary/20 bg-gradient-to-br from-primary/5">
+              ${
+                useCardAndTabs
+                  ? `<Card className="border-primary/20 bg-gradient-to-br from-primary/5">
                 <CardHeader>
                   <CardTitle>${role.charAt(0).toUpperCase() + role.slice(1)} Dashboard</CardTitle>
                   <CardDescription>
@@ -59,45 +70,54 @@ export function generateDashboardPage(context: TemplateContext): string {
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground">
-                    ${role === 'admin'
+                    ${
+                      role === 'admin'
+                        ? 'Manage your application settings and view analytics.'
+                        : role === 'moderator'
+                          ? 'Moderate content and manage users.'
+                          : `Access your ${role} dashboard and resources.`
+                    }
+                  </p>
+                </CardContent>
+              </Card>`
+                  : `<div className="p-6 border rounded-lg bg-card">
+                <h2 className="text-2xl font-bold mb-2">${role.charAt(0).toUpperCase() + role.slice(1)} Dashboard</h2>
+                <p className="text-muted-foreground">
+                  ${
+                    role === 'admin'
                       ? 'Manage your application settings and view analytics.'
                       : role === 'moderator'
                         ? 'Moderate content and manage users.'
-                        : `Access your ${role} dashboard and resources.`}
-                  </p>
-                </CardContent>
-              </Card>` : `<div className="p-6 border rounded-lg bg-card">
-                <h2 className="text-2xl font-bold mb-2">${role.charAt(0).toUpperCase() + role.slice(1)} Dashboard</h2>
-                <p className="text-muted-foreground">
-                  ${role === 'admin'
-                    ? 'Manage your application settings and view analytics.'
-                    : role === 'moderator'
-                      ? 'Moderate content and manage users.'
-                      : `Access your ${role} dashboard and resources.`}
+                        : `Access your ${role} dashboard and resources.`
+                  }
                 </p>
-              </div>`}
+              </div>`
+              }
             </TabsContent>`;
-    }
-  }).join('\n');
+      }
+    })
+    .join('\n');
 
   // Generate tab triggers
-  const tabTriggers = roles.map((role, index) => {
-    if (useRoleBasedConditionals) {
-      return `                  ${index > 0 ? '' : '                  '}{dashboardRoles.includes('${role}') && (
+  const tabTriggers = roles
+    .map((role, index) => {
+      if (useRoleBasedConditionals) {
+        return `                  ${index > 0 ? '' : '                  '}{dashboardRoles.includes('${role}') && (
                     <TabsTrigger value="${role}">
                       ${role.charAt(0).toUpperCase() + role.slice(1)}
                     </TabsTrigger>
                   )}`;
-    } else {
-      // No conditional - just render directly
-      return `                  <TabsTrigger value="${role}">
+      } else {
+        // No conditional - just render directly
+        return `                  <TabsTrigger value="${role}">
                       ${role.charAt(0).toUpperCase() + role.slice(1)}
                     </TabsTrigger>`;
-    }
-  }).join('\n');
+      }
+    })
+    .join('\n');
 
   // Generate getDefaultTab function
-  let getDefaultTabCode = '';
+  let getDefaultTabCode: string;
   if (useRoleBasedConditionals) {
     getDefaultTabCode = `  const getDefaultTab = (): string => {
 ${roles.map((role, i) => `    ${i > 0 ? 'else ' : ''}if (dashboardRoles.includes('${role}')) return '${role}';`).join('\n    ')}
@@ -112,7 +132,9 @@ ${roles.map((role, i) => `    ${i > 0 ? 'else ' : ''}if (dashboardRoles.includes
 
   return `import { useNavigate } from 'react-router-dom';
 ${useAuth ? `import { useAuth } from '@/contexts/AuthContext';` : ''}
-${useCardAndTabs ? `import { Button } from '@/components/ui/button';
+${
+  useCardAndTabs
+    ? `import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -120,16 +142,22 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';` : ''}
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';`
+    : ''
+}
 ${useI18n ? `import { useTranslation } from 'react-i18next';` : ''}
 import { LayoutDashboard } from 'lucide-react';
 
 export default function DashboardPage() {
   const navigate = useNavigate();${useI18n ? '\n  const { t } = useTranslation();' : ''}${useAuth ? '\n  const { user, isLoading } = useAuth();' : ''}
-${useRoleBasedConditionals ? `  const dashboardRoles =
+${
+  useRoleBasedConditionals
+    ? `  const dashboardRoles =
     user?.roles.filter((r: string) =>
-      [${roles.map(r => `'${r}'`).join(', ')}].includes(r)
-    ) ?? [];` : ''}
+      [${roles.map((r) => `'${r}'`).join(', ')}].includes(r)
+    ) ?? [];`
+    : ''
+}
 
   ${getDefaultTabCode}
 
@@ -139,7 +167,9 @@ ${useRoleBasedConditionals ? `  const dashboardRoles =
     // Handle tab change if needed
   };
 
-${useAuth ? `  if (isLoading) {
+${
+  useAuth
+    ? `  if (isLoading) {
     return (
       <div className="min-h-screen bg-muted/40 flex items-center justify-center">
         <div className="text-muted-foreground">Loading...</div>
@@ -147,10 +177,14 @@ ${useAuth ? `  if (isLoading) {
     );
   }
 
-` : ''}  return (
+`
+    : ''
+}  return (
     <div className="min-h-screen bg-muted/40">
       <main className="container px-4 py-8">
-        ${useCardAndTabs ? `<Tabs
+        ${
+          useCardAndTabs
+            ? `<Tabs
           value={activeTab}
           onValueChange={handleTabChange}
           defaultValue="${roles[0]}"
@@ -163,9 +197,11 @@ ${tabTriggers}
           </div>
 
 ${roleTabs}
-        </Tabs>` : `<div className="space-y-6">
+        </Tabs>`
+            : `<div className="space-y-6">
 ${roleTabs}
-        </div>`}
+        </div>`
+        }
       </main>
     </div>
   );

@@ -5,10 +5,11 @@ import fs from 'fs-extra';
 import { promptForDashboardRoles } from '../../utils/prompts.js';
 import { generateDashboardPage } from '../../generators/pages/dashboard-page.js';
 import { generateAppLayout } from '../../generators/components/app-layout.js';
+import type { TemplateContext } from '../../utils/templates.js';
 
 export async function commandMakeDashboard(
   roles?: string[],
-  projectPath: string = process.cwd()
+  projectPath: string = process.cwd(),
 ): Promise<void> {
   const spinner = ora();
 
@@ -22,20 +23,35 @@ export async function commandMakeDashboard(
     const pkg = await fs.readJson(pkgPath);
 
     // Prompt for roles if not provided
-    const dashboardRoles = roles || await promptForDashboardRoles();
+    const dashboardRoles = roles || (await promptForDashboardRoles());
 
-    const context = {
+    const context: TemplateContext = {
       projectName: pkg.name || 'project',
       packageName: pkg.name,
       description: pkg.description || '',
       author: pkg.author || '',
+
       useTypescript: true,
       useTailwind: true,
       useI18n: false,
+
       includeAuth: true,
       includeLogin: false,
       includeDashboard: true,
+
       dashboardRoles,
+
+      useRouter: true,
+      useQuery: false,
+      useUI: true,
+      includeTesting: true,
+
+      useHusky: true,
+      useCommitlint: true,
+      useLintStaged: true,
+      useGitCliff: true,
+      useKnip: true,
+
       preset: 'full',
       timestamp: new Date().toISOString(),
       year: new Date().getFullYear().toString(),
@@ -46,7 +62,7 @@ export async function commandMakeDashboard(
     await fs.ensureDir(path.join(projectPath, 'src/pages'));
     await fs.writeFile(
       path.join(projectPath, 'src/pages/DashboardPage.tsx'),
-      generateDashboardPage(context)
+      generateDashboardPage(context),
     );
 
     // Also generate AppLayout if it doesn't exist

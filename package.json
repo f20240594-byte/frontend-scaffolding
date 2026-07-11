@@ -10,7 +10,13 @@
     "dev": "bun src/index.ts",
     "build": "bun build src/index.ts --outdir dist --target bun && chmod +x dist/index.js",
     "watch": "bun build src/index.ts --outdir dist --target bun --watch",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "knip": "knip",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "cac": "^6.7.14",
@@ -22,10 +28,27 @@
     "validate-npm-package-name": "^6.0.0"
   },
   "devDependencies": {
-    "@types/node": "^25.1.0",
-    "@types/prompts": "^2.4.9",
+    "@eslint/js": "^10.0.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/fs-extra": "^11.0.4",
-    "bun-types": "latest"
+    "@types/node": "^26.1.1",
+    "@types/prompts": "^2.4.9",
+    "@types/validate-npm-package-name": "^4.0.2",
+    "@vitest/coverage-v8": "^4.0.18",
+    "bun-types": "latest",
+    "eslint": "^10.6.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^17.7.0",
+    "jiti": "^2.7.0",
+    "jsdom": "^26.1.0",
+    "knip": "^6.25.0",
+    "prettier": "^3.9.4",
+    "typescript": "5.9.2",
+    "typescript-eslint": "^8.63.0",
+    "vitest": "^4.0.18"
   },
   "engines": {
     "node": ">=18.0.0"

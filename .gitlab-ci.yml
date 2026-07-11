@@ -1,0 +1,136 @@
+# GitLab CI pipeline for SFS (Bun/TypeScript CLI)
+image: oven/bun:latest
+
+stages:
+  - install
+  - lint
+  - format
+  - type_check
+  - security
+  - test
+  - coverage
+  - build
+  - changelog
+
+variables:
+  BUN_INSTALL_CACHE_DIR: '$CI_PROJECT_DIR/.bun-cache'
+
+cache:
+  key: bun-${CI_COMMIT_REF_SLUG}
+  paths:
+    - .bun-cache
+    - node_modules
+
+.bun_setup:
+  before_script:
+    - bun install --frozen-lockfile
+
+install:
+  stage: install
+  extends: .bun_setup
+  script:
+    - echo "Dependencies installed"
+
+lint:
+  stage: lint
+  extends: .bun_setup
+  script:
+    - bun run lint
+
+format:
+  stage: format
+  extends: .bun_setup
+  script:
+    - bun run format:check
+
+typecheck:
+  stage: type_check
+  extends: .bun_setup
+  script:
+    - bunx tsc --noEmit
+
+knip:
+  stage: type_check
+  extends: .bun_setup
+  script:
+    - bun run knip || true
+  allow_failure: true
+
+secret-scan:
+  stage: security
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: ['']
+  script:
+    - gitleaks detect --source . --config .gitleaks.toml --redact -v
+  allow_failure: false
+
+dependency-audit:
+  stage: security
+  extends: .bun_setup
+  script:
+    - bun audit || true # bun audit is advisory; do not hard-fail the pipeline on transitive advisories
+  allow_failure: true
+
+test:
+  stage: test
+  image: node:22
+
+  before_script:
+    - npm install -g bun
+    - bun install --frozen-lockfile
+
+  script:
+    - bunx vitest run
+
+coverage:
+  stage: coverage
+  image: node:22
+
+  before_script:
+    - npm install -g bun
+    - bun install --frozen-lockfile
+
+  script:
+    - bun run test:coverage
+
+  artifacts:
+    paths:
+      - coverage/
+
+  allow_failure: true
+
+build:
+  stage: build
+  extends: .bun_setup
+  script:
+    - bun run build
+
+changelog:
+  stage: changelog
+  image: alpine:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+  before_script:
+    - |
+      if command -v apk >/dev/null 2>&1; then
+        apk add --no-cache curl tar
+      elif command -v apt-get >/dev/null 2>&1; then
+        apt-get update
+        apt-get install -y curl tar
+      fi
+
+    - |
+      VERSION=$(curl -fsSL https://api.github.com/repos/orhun/git-cliff/releases/latest | grep '"tag_name"' | cut -d '"' -f4)
+
+      curl -fsSL \
+      "https://github.com/orhun/git-cliff/releases/download/${VERSION}/git-cliff-${VERSION#v}-x86_64-unknown-linux-musl.tar.gz" \
+      | tar xz --strip-components=1
+
+  script:
+    - ./git-cliff -o CHANGELOG.md
+  artifacts:
+    paths:
+      - CHANGELOG.md
+  allow_failure: true

@@ -4,17 +4,9 @@ import pc from 'picocolors';
 import ora, { Ora } from 'ora';
 import { execSync } from 'node:child_process';
 import type { ProjectConfig } from '../utils/config.js';
-import {
-  ensureDir,
-  writeFile,
-  getProjectPath,
-  formatPackageName,
-} from '../utils/files.js';
-import {
-  getDependencies,
-  getDevDependencies,
-  getScripts,
-} from '../utils/config.js';
+import type { PromptResult } from '../utils/prompts.js';
+import { ensureDir, writeFile, getProjectPath, formatPackageName } from '../utils/files.js';
+import { getDependencies, getDevDependencies, getScripts } from '../utils/config.js';
 import { renderTemplate, type TemplateContext } from '../utils/templates.js';
 import { generatePackageJson } from '../generators/package.js';
 import { generateIndexHtml } from '../generators/index-html.js';
@@ -53,16 +45,17 @@ import { generateTestUtils } from '../generators/tests/test-utils.js';
 import { generateHuskyPreCommit } from '../generators/husky/pre-commit.js';
 import { generateHuskyCommitMsg } from '../generators/husky/commit-msg.js';
 
-export async function commandNew(config: ProjectConfig, skipPrompts: boolean = false): Promise<void> {
+export async function commandNew(
+  config: PromptResult,
+  skipPrompts: boolean = false,
+): Promise<void> {
   const projectPath = getProjectPath(config.projectName);
   const spinner = ora();
 
   try {
     // Check if directory already exists
     if (await fs.pathExists(projectPath)) {
-      spinner.fail(
-        pc.red(`Directory "${config.projectName}" already exists`)
-      );
+      spinner.fail(pc.red(`Directory "${config.projectName}" already exists`));
       process.exit(1);
     }
 
@@ -71,13 +64,17 @@ export async function commandNew(config: ProjectConfig, skipPrompts: boolean = f
     await ensureDir(projectPath);
     spinner.succeed('Project directory created');
 
-    // Create template context
-    const packageName = formatPackageName(config.projectName);
-    const templateContext: TemplateContext = {
+    // Build full project configuration
+    const projectConfig: ProjectConfig = {
       ...config,
-      packageName,
+      packageName: formatPackageName(config.projectName),
       timestamp: new Date().toISOString(),
       year: new Date().getFullYear().toString(),
+    };
+
+    // Create template context
+    const templateContext: TemplateContext = {
+      ...projectConfig,
     };
 
     // Create package.json
@@ -145,7 +142,6 @@ export async function commandNew(config: ProjectConfig, skipPrompts: boolean = f
     console.log(pc.gray(`    cd ${config.projectName}`));
     console.log(pc.gray('    bun dev'));
     console.log();
-
   } catch (error) {
     spinner.fail('Project creation failed');
     if (error instanceof Error) {
@@ -158,7 +154,7 @@ export async function commandNew(config: ProjectConfig, skipPrompts: boolean = f
 async function generateConfigFiles(
   projectPath: string,
   context: TemplateContext,
-  spinner: Ora
+  spinner: Ora,
 ): Promise<void> {
   spinner.start('Generating config files...');
 
@@ -209,7 +205,7 @@ async function generateConfigFiles(
 async function generateSourceFiles(
   projectPath: string,
   context: TemplateContext,
-  spinner: Ora
+  spinner: Ora,
 ): Promise<void> {
   spinner.start('Generating source files...');
 
@@ -248,7 +244,7 @@ async function generateSourceFiles(
 async function generateUIComponents(
   projectPath: string,
   context: TemplateContext,
-  spinner: Ora
+  spinner: Ora,
 ): Promise<void> {
   spinner.start('Generating UI components...');
 
@@ -264,7 +260,7 @@ async function generateUIComponents(
   if (context.useUI) {
     files.push(
       ['src/components/ui/card.tsx', generateCard(context)],
-      ['src/components/ui/tabs.tsx', generateTabs(context)]
+      ['src/components/ui/tabs.tsx', generateTabs(context)],
     );
   }
 
@@ -278,7 +274,7 @@ async function generateUIComponents(
 async function generatePages(
   projectPath: string,
   context: TemplateContext,
-  spinner: Ora
+  spinner: Ora,
 ): Promise<void> {
   spinner.start('Generating pages...');
 
@@ -304,7 +300,7 @@ async function generatePages(
 async function generateTestFiles(
   projectPath: string,
   context: TemplateContext,
-  spinner: Ora
+  spinner: Ora,
 ): Promise<void> {
   spinner.start('Generating test files...');
 
@@ -325,15 +321,13 @@ async function generateTestFiles(
 async function generateGitHooks(
   projectPath: string,
   context: TemplateContext,
-  spinner: Ora
+  spinner: Ora,
 ): Promise<void> {
   spinner.start('Generating git hooks...');
 
   await ensureDir(path.join(projectPath, '.husky'));
 
-  const files: Array<[string, string]> = [
-    ['.husky/pre-commit', generateHuskyPreCommit(context)],
-  ];
+  const files: Array<[string, string]> = [['.husky/pre-commit', generateHuskyPreCommit(context)]];
 
   if (context.useCommitlint) {
     files.push(['.husky/commit-msg', generateHuskyCommitMsg(context)]);

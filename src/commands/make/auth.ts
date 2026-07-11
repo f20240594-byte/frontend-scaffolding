@@ -25,13 +25,28 @@ export async function commandMakeAuth(projectPath: string = process.cwd()): Prom
       packageName: pkg.name,
       description: pkg.description || '',
       author: pkg.author || '',
+
       useTypescript: true,
       useTailwind: true,
       useI18n: false,
+
       includeAuth: true,
       includeLogin: false,
       includeDashboard: false,
+
       dashboardRoles: [],
+
+      useRouter: true,
+      useQuery: false,
+      useUI: true,
+      includeTesting: true,
+
+      useHusky: true,
+      useCommitlint: true,
+      useLintStaged: true,
+      useGitCliff: true,
+      useKnip: true,
+
       preset: 'full',
       timestamp: new Date().toISOString(),
       year: new Date().getFullYear().toString(),
@@ -47,11 +62,11 @@ export async function commandMakeAuth(projectPath: string = process.cwd()): Prom
     // Generate files
     await fs.writeFile(
       path.join(projectPath, 'src/contexts/AuthContext.tsx'),
-      generateAuthContext(context)
+      generateAuthContext(context),
     );
     await fs.writeFile(
       path.join(projectPath, 'src/components/ProtectedRoute.tsx'),
-      generateProtectedRoute(context)
+      generateProtectedRoute(context),
     );
 
     // Check if api.ts exists before overwriting

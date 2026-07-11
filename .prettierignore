@@ -1,0 +1,7 @@
+dist
+node_modules
+coverage
+bun.lock
+CHANGELOG.md
+templates/
+.bun-cache
