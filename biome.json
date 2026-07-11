@@ -17,6 +17,16 @@
       "recommended": true,
       "suspicious": {
         "noExplicitAny": "off"
+      },
+      "complexity": {
+        "useArrowFunction": "off"
+      },
+      "style": {
+        "noInferrableTypes": "off",
+        "noUnusedTemplateLiteral": "off",
+        "noUselessElse": "off",
+        "useImportType": "off",
+        "useTemplate": "off"
       }
     }
   },
