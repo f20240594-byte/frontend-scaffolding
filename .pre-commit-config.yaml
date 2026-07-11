@@ -27,8 +27,8 @@ repos:
         entry: bunx prettier --write
         language: system
         files: \.(ts|tsx|js|json|md|yml|yaml)$
-      - id: typecheck
-        name: typecheck
+      - id: tsc
+        name: tsc
         entry: bunx tsc --noEmit
         language: system
         files: \.(ts|tsx)$
