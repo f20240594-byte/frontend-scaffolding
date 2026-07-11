@@ -6,7 +6,7 @@ A Laravel-inspired project scaffolding CLI for JavaScript/Vite applications. SFS
 
 SFS generates projects with:
 
-- **Build Tool**: Vite (with rolldown-vite for faster builds)
+- **Build Tool**: Vite
 - **Framework**: React 19 with TypeScript
 - **Styling**: TailwindCSS with PostCSS & Autoprefixer
 - **Code Quality**:
@@ -22,7 +22,14 @@ SFS generates projects with:
 - **Routing**: React Router v7
 - **Data Fetching**: TanStack Query
 - **UI Components**: Radix UI primitives with Lucide icons
-- **i18n**: i18next for internationalization
+- **Developer Tooling**:
+  - ESLint
+  - Prettier
+  - Husky
+  - Commitlint
+  - lint-staged
+  - Git-cliff
+  - Knip
 
 ## Installation
 
@@ -79,7 +86,9 @@ sfs new my-app --yes
 
 - **minimal**: Basic React + Vite setup
 - **standard** (default): React + TypeScript + Tailwind + ESLint + Testing
-- **full**: Everything including auth, router, query, UI components, i18n
+- **full**: Everything including authentication, routing, TanStack Query, UI components, testing, and developer tooling.
+
+> Presets include only features currently implemented in the scaffolding. Future enhancements will be tracked in the project roadmap.
 
 ### Interactive Options
 
@@ -118,6 +127,8 @@ sfs make:dashboard --roles admin,user
 
 # Generate a new page
 sfs make:page about
+
+> **Note:** `make:page` is currently the available page generator. Additional generators will be introduced in future releases.
 
 # List all available generators
 sfs list
