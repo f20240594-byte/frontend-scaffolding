@@ -10,6 +10,8 @@ import { commandMakeDashboard } from './commands/make/dashboard.js';
 import { commandMakePage } from './commands/make/page.js';
 import { commandList } from './commands/list.js';
 import { commandTemplatesInit } from './commands/templates.js';
+import { commandConfig } from './commands/config.js';
+import { loadUserConfig } from './utils/user-config.js';
 
 checkRuntimeVersion();
 
@@ -45,7 +47,8 @@ cli
       projectName: string,
       options: { preset?: string; yes?: boolean; dryRun?: boolean; verbose?: boolean },
     ) => {
-      const preset = (options.preset || 'standard') as 'minimal' | 'standard' | 'full';
+      const preset = (options.preset || loadUserConfig().preset || 'standard') as
+        'minimal' | 'standard' | 'full';
       const config = options.yes
         ? getDefaultConfig(preset, projectName)
         : await promptForProject(options.preset);
@@ -88,6 +91,13 @@ cli.command('list', 'List available generators').action(() => {
 cli.command('templates:init', 'Initialize custom templates').action(async () => {
   await commandTemplatesInit();
 });
+
+// sfs config [action] [key] [value]
+cli
+  .command('config [action] [key] [value]', 'Manage persistent default preferences (~/.sfsrc)')
+  .action(async (action?: string, key?: string, value?: string) => {
+    await commandConfig(action, key, value);
+  });
 
 cli.parse();
 
