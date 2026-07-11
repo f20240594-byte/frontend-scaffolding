@@ -35,13 +35,13 @@ lint:
   stage: lint
   extends: .bun_setup
   script:
-    - bun run lint
+    - bunx eslint .
 
 format:
   stage: format
   extends: .bun_setup
   script:
-    - bun run format:check
+    - bunx prettier --check .
 
 typecheck:
   stage: type_check
@@ -53,7 +53,7 @@ knip:
   stage: type_check
   extends: .bun_setup
   script:
-    - bun run knip || true
+    - bunx knip || true
   allow_failure: true
 
 secret-scan:
@@ -69,35 +69,29 @@ dependency-audit:
   stage: security
   extends: .bun_setup
   script:
-    - bun audit || true # bun audit is advisory; do not hard-fail the pipeline on transitive advisories
+    - bunx audit-ci --moderate || bun audit || true
   allow_failure: true
 
 test:
   stage: test
   image: node:22
-
   before_script:
     - npm install -g bun
     - bun install --frozen-lockfile
-
   script:
     - bunx vitest run
 
 coverage:
   stage: coverage
   image: node:22
-
   before_script:
     - npm install -g bun
     - bun install --frozen-lockfile
-
   script:
     - bun run test:coverage
-
   artifacts:
     paths:
       - coverage/
-
   allow_failure: true
 
 build:
@@ -111,7 +105,6 @@ changelog:
   image: alpine:latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-
   before_script:
     - |
       if command -v apk >/dev/null 2>&1; then
@@ -120,14 +113,11 @@ changelog:
         apt-get update
         apt-get install -y curl tar
       fi
-
     - |
       VERSION=$(curl -fsSL https://api.github.com/repos/orhun/git-cliff/releases/latest | grep '"tag_name"' | cut -d '"' -f4)
-
       curl -fsSL \
-      "https://github.com/orhun/git-cliff/releases/download/${VERSION}/git-cliff-${VERSION#v}-x86_64-unknown-linux-musl.tar.gz" \
-      | tar xz --strip-components=1
-
+        "https://github.com/orhun/git-cliff/releases/download/${VERSION}/git-cliff-${VERSION#v}-x86_64-unknown-linux-musl.tar.gz" \
+        | tar xz --strip-components=1
   script:
     - ./git-cliff -o CHANGELOG.md
   artifacts:
