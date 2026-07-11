@@ -107,7 +107,7 @@ export function getDefaultConfig(
 /**
  * Validate project name
  */
-export function isValidProjectName(name: string): boolean {
+function isValidProjectName(name: string): boolean {
   const validation = validateNpmName(name);
   return validation.validForNewPackages && !/[A-Z]/.test(name);
 }
