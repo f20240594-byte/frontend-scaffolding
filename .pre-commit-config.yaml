@@ -33,6 +33,18 @@ repos:
         language: system
         files: \.(ts|tsx)$
         pass_filenames: false
+      - id: typescript
+        name: typescript type-check
+        entry: bunx tsc --noEmit
+        language: system
+        files: \.(ts|tsx)$
+        pass_filenames: false
+      - id: mypy
+        name: type-check (mypy-equivalent for TypeScript via tsc)
+        entry: bunx tsc --noEmit
+        language: system
+        files: \.(ts|tsx)$
+        pass_filenames: false
       - id: commitlint
         name: commitlint
         entry: bunx --bun commitlint --edit
