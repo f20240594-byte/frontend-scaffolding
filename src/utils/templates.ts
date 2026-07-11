@@ -1,5 +1,4 @@
 import Handlebars from 'handlebars';
-import { readFile } from './files.js';
 import type { ProjectConfig } from './config.js';
 
 /**
@@ -46,20 +45,9 @@ export function renderTemplate(template: string, context: TemplateContext): stri
 }
 
 /**
- * Load and render a template file
- */
-export async function loadAndRenderTemplate(
-  templatePath: string,
-  context: TemplateContext,
-): Promise<string> {
-  const template = await readFile(templatePath);
-  return renderTemplate(template, context);
-}
-
-/**
  * Register custom Handlebars helpers
  */
-export function registerHelpers(): void {
+function registerHelpers(): void {
   // Conditional helper for checking if value equals another
   Handlebars.registerHelper('eq', function (a: unknown, b: unknown): boolean {
     return a === b;
