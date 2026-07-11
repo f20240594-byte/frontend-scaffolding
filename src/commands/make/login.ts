@@ -3,6 +3,7 @@ import pc from 'picocolors';
 import ora from 'ora';
 import fs from 'fs-extra';
 import { generateLoginPage } from '../../generators/pages/login-page.js';
+import { resolveTemplate } from '../../utils/overrides.js';
 import type { TemplateContext } from '../../utils/templates.js';
 
 export async function commandMakeLogin(projectPath: string = process.cwd()): Promise<void> {
@@ -51,13 +52,21 @@ export async function commandMakeLogin(projectPath: string = process.cwd()): Pro
     spinner.start('Generating login page...');
 
     await fs.ensureDir(path.join(projectPath, 'src/pages'));
-    await fs.writeFile(
-      path.join(projectPath, 'src/pages/LoginPage.tsx'),
+
+    const { content, overridden, source } = await resolveTemplate(
+      projectPath,
+      'pages',
+      ['LoginPage', 'login'],
+      context,
       generateLoginPage(context),
     );
+    await fs.writeFile(path.join(projectPath, 'src/pages/LoginPage.tsx'), content);
 
     spinner.succeed('Login page generated');
     console.log(pc.green('  ✓ LoginPage created'));
+    if (overridden && source) {
+      console.log(pc.gray(`    (from custom template ${path.relative(projectPath, source)})`));
+    }
     console.log(pc.cyan('\n  Next: Add login route to your App.tsx'));
   } catch (error) {
     spinner.fail('Failed to generate login page');

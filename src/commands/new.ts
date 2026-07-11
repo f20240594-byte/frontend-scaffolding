@@ -40,6 +40,9 @@ import { generateTabs } from '../generators/components/ui/tabs.js';
 import { generateLoginPage } from '../generators/pages/login-page.js';
 import { generateDashboardPage } from '../generators/pages/dashboard-page.js';
 import { generateGlobalCss } from '../generators/styles/global-css.js';
+import { generateI18nConfig } from '../generators/i18n/config.js';
+import { generateEnLocale, generateEsLocale } from '../generators/i18n/locales.js';
+import { generateLanguageSwitcher } from '../generators/components/language-switcher.js';
 import { generateTestsSetup } from '../generators/tests/setup.js';
 import { generateTestUtils } from '../generators/tests/test-utils.js';
 import { generateHuskyPreCommit } from '../generators/husky/pre-commit.js';
@@ -234,6 +237,15 @@ async function generateSourceFiles(
     files.push(['src/components/ProtectedRoute.tsx', generateProtectedRoute(context)]);
   }
 
+  if (context.useI18n) {
+    await ensureDir(path.join(projectPath, 'src/locales/en'));
+    await ensureDir(path.join(projectPath, 'src/locales/es'));
+    files.push(['src/lib/i18n.ts', generateI18nConfig(context)]);
+    files.push(['src/locales/en/common.json', generateEnLocale(context)]);
+    files.push(['src/locales/es/common.json', generateEsLocale(context)]);
+    files.push(['src/components/LanguageSwitcher.tsx', generateLanguageSwitcher(context)]);
+  }
+
   for (const [filePath, content] of files) {
     await writeFile(path.join(projectPath, filePath), content);
   }
@@ -361,7 +373,7 @@ function generateTsconfigApp(context: TemplateContext): string {
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
-    "jsx": "react-jsx",
+    "jsx": "react-jsx",${context.useI18n ? '\n    "resolveJsonModule": true,' : ''}
 
     /* Path Aliases */
     "baseUrl": ".",

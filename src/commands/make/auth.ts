@@ -6,6 +6,7 @@ import { generateAuthContext } from '../../generators/contexts/auth-context.js';
 import { generateProtectedRoute } from '../../generators/components/protected-route.js';
 import { generateApiTs } from '../../generators/api-ts.js';
 import { generateConstantsTs } from '../../generators/constants-ts.js';
+import { resolveTemplate } from '../../utils/overrides.js';
 import type { TemplateContext } from '../../utils/templates.js';
 
 export async function commandMakeAuth(projectPath: string = process.cwd()): Promise<void> {
@@ -59,11 +60,15 @@ export async function commandMakeAuth(projectPath: string = process.cwd()): Prom
     await fs.ensureDir(path.join(projectPath, 'src/components'));
     await fs.ensureDir(path.join(projectPath, 'src/lib'));
 
-    // Generate files
-    await fs.writeFile(
-      path.join(projectPath, 'src/contexts/AuthContext.tsx'),
+    // Generate files (AuthContext supports a .sfs/templates/components override).
+    const authContext = await resolveTemplate(
+      projectPath,
+      'components',
+      ['AuthContext'],
+      context,
       generateAuthContext(context),
     );
+    await fs.writeFile(path.join(projectPath, 'src/contexts/AuthContext.tsx'), authContext.content);
     await fs.writeFile(
       path.join(projectPath, 'src/components/ProtectedRoute.tsx'),
       generateProtectedRoute(context),
@@ -83,6 +88,11 @@ export async function commandMakeAuth(projectPath: string = process.cwd()): Prom
 
     spinner.succeed('Auth system generated');
     console.log(pc.green('  ✓ AuthContext created'));
+    if (authContext.overridden && authContext.source) {
+      console.log(
+        pc.gray(`    (from custom template ${path.relative(projectPath, authContext.source)})`),
+      );
+    }
     console.log(pc.green('  ✓ ProtectedRoute created'));
     console.log(pc.cyan('\n  Next: Add auth to your App.tsx with AuthProvider'));
   } catch (error) {

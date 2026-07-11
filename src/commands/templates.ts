@@ -19,41 +19,49 @@ export async function commandTemplatesInit(projectPath: string = process.cwd()):
     // Create README
     const readmeContent = `# Custom Templates
 
-This directory contains custom templates for SFS. Templates in this directory
-override the built-in templates when running \`sfs make:*\` commands.
+Templates in this directory override SFS's built-in output when running
+\`sfs make:*\` commands. A template is a Handlebars (\`.hbs\`) file placed in the
+category folder that matches the command.
 
-## Structure
+## Which command reads which template
 
-- \`components/\` - Custom component templates
-- \`pages/\` - Custom page templates
-- \`configs/\` - Custom config file templates
+| Command                    | Category      | Template file (first match wins)          |
+| -------------------------- | ------------- | ----------------------------------------- |
+| \`sfs make:page <name>\`     | \`pages/\`      | \`<Name>Page.hbs\`, \`<Name>.hbs\`, \`page.hbs\` |
+| \`sfs make:login\`           | \`pages/\`      | \`LoginPage.hbs\`, \`login.hbs\`               |
+| \`sfs make:dashboard\`       | \`pages/\`      | \`DashboardPage.hbs\`, \`dashboard.hbs\`        |
+| \`sfs make:auth\`            | \`components/\` | \`AuthContext.hbs\`                           |
 
-## Usage
+If no matching template exists, the built-in output is used unchanged.
 
-1. Create a new template file (e.g., \`components/MyComponent.hbs\`)
-2. Use Handlebars syntax with available variables:
-   - \`{{projectName}}\` - Project name
-   - \`{{packageName}}\` - npm package name
-   - \`{{componentName}}\` - Component name
-   - \`{{timestamp}}\` - Current timestamp
-   - \`{{year}}\` - Current year
+## Available variables
 
-## Example Template
+- \`{{projectName}}\` - Project name
+- \`{{packageName}}\` - npm package name
+- \`{{componentName}}\` - Component name (make:page)
+- \`{{pageName}}\` / \`{{fileName}}\` - Page name and output file base (make:page)
+- \`{{timestamp}}\` - Current timestamp
+- \`{{year}}\` - Current year
+
+## Example
+
+A generic override applied to every generated page:
 
 \`\`\`handlebars
-// .sfs/templates/components/MyComponent.hbs
-import type { ReactNode } from 'react';
+{{! .sfs/templates/pages/page.hbs }}
+import { useNavigate } from 'react-router-dom';
 
-interface {{componentName}}Props {
-  children?: ReactNode;
-}
-
-export function {{componentName}}({ children }: {{componentName}}Props) {
-  return <div className="p-4">{children}</div>;
+export default function {{componentName}}() {
+  const navigate = useNavigate();
+  return (
+    <div className="container px-4 py-8">
+      <h1 className="text-3xl font-bold mb-4">{{componentName}}</h1>
+    </div>
+  );
 }
 \`\`\`
 
-Then generate with: \`sfs make:component MyComponent\`
+Then generate with: \`sfs make:page about\`
 `;
 
     await fs.writeFile(path.join(templatesDir, 'README.md'), readmeContent);

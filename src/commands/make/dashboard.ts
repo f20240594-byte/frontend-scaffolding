@@ -5,6 +5,7 @@ import fs from 'fs-extra';
 import { promptForDashboardRoles } from '../../utils/prompts.js';
 import { generateDashboardPage } from '../../generators/pages/dashboard-page.js';
 import { generateAppLayout } from '../../generators/components/app-layout.js';
+import { resolveTemplate } from '../../utils/overrides.js';
 import type { TemplateContext } from '../../utils/templates.js';
 
 export async function commandMakeDashboard(
@@ -60,10 +61,15 @@ export async function commandMakeDashboard(
     spinner.start('Generating dashboard...');
 
     await fs.ensureDir(path.join(projectPath, 'src/pages'));
-    await fs.writeFile(
-      path.join(projectPath, 'src/pages/DashboardPage.tsx'),
+
+    const dashboard = await resolveTemplate(
+      projectPath,
+      'pages',
+      ['DashboardPage', 'dashboard'],
+      context,
       generateDashboardPage(context),
     );
+    await fs.writeFile(path.join(projectPath, 'src/pages/DashboardPage.tsx'), dashboard.content);
 
     // Also generate AppLayout if it doesn't exist
     const layoutPath = path.join(projectPath, 'src/components/AppLayout.tsx');
@@ -73,6 +79,11 @@ export async function commandMakeDashboard(
 
     spinner.succeed('Dashboard generated');
     console.log(pc.green('  ✓ DashboardPage created'));
+    if (dashboard.overridden && dashboard.source) {
+      console.log(
+        pc.gray(`    (from custom template ${path.relative(projectPath, dashboard.source)})`),
+      );
+    }
     console.log(pc.green(`  ✓ Roles: ${dashboardRoles.join(', ')}`));
     console.log(pc.cyan('\n  Next: Add dashboard route to your App.tsx'));
   } catch (error) {

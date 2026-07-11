@@ -35,6 +35,8 @@ export function generateAppLayout(context: TemplateContext): string {
               </div>
             </div>`
     : '';
+  // i18n wiring (only when the project opted into i18n).
+  const logoutLabel = context.useI18n ? `{t('actions.logout')}` : 'Logout';
   const logoutSection = context.includeAuth
     ? `
             {/* Logout Section */}
@@ -44,20 +46,31 @@ export function generateAppLayout(context: TemplateContext): string {
                 className="w-full flex items-center gap-3 px-3 py-3 rounded-md text-destructive transition-colors hover:bg-destructive/10"
               >
                 <LogOut className="h-5 w-5" />
-                <span>Logout</span>
+                <span>${logoutLabel}</span>
               </button>
             </div>`
     : '';
 
+  const i18nImport = context.useI18n
+    ? `import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+`
+    : '';
+  const tHook = context.useI18n ? `  const { t } = useTranslation();\n` : '';
+  const languageSwitcher = context.useI18n ? `\n            <LanguageSwitcher />` : '';
+  const menuLabel = context.useI18n ? `{t('nav.menu')}` : 'Menu';
+  const dashboardLabel = context.useI18n ? `{t('nav.dashboard')}` : 'Dashboard';
+  const aboutLabel = context.useI18n ? `{t('nav.about')}` : 'About';
+
   return `import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 ${useAuthImport}
-import { Menu, LogOut, LayoutDashboard, User, X, Heart, Info } from 'lucide-react';
+${i18nImport}import { Menu, LogOut, LayoutDashboard, User, X, Heart, Info } from 'lucide-react';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
-${authHookDeclaration}
+${tHook}${authHookDeclaration}
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -89,7 +102,7 @@ ${authHookDeclaration}
             <h1 className="text-xl font-semibold">${context.projectName}</h1>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4">${languageSwitcher}
             <button
               onClick={() => setMenuOpen(true)}
               className="p-2 hover:bg-muted rounded-md transition-colors"
@@ -133,7 +146,7 @@ ${userDisplay}
             <nav className="flex-1 overflow-y-auto overflow-x-hidden p-4">
               <div className="mb-6">
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                  Menu
+                  ${menuLabel}
                 </h3>
                 <button
                   onClick={() => handleNavigate('/')}
@@ -144,7 +157,7 @@ ${userDisplay}
                   }\`}
                 >
                   <LayoutDashboard className="h-5 w-5" />
-                  <span>Dashboard</span>
+                  <span>${dashboardLabel}</span>
                 </button>
                 <button
                   onClick={() => handleNavigate('/about')}
@@ -155,7 +168,7 @@ ${userDisplay}
                   }\`}
                 >
                   <Info className="h-5 w-5" />
-                  <span>About</span>
+                  <span>${aboutLabel}</span>
                 </button>
               </div>
             </nav>

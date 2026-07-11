@@ -24,7 +24,6 @@ export default function LoginPage() {
   const [view, setView] = useState<LoginView>('login');
 
   // Login State
-  // ⚠️ DEVELOPMENT CREDENTIALS: username="swecha", password="freedom123" ⚠️
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -36,7 +35,7 @@ export default function LoginPage() {
   const from =
     (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
 
-  // ⚠️ DEVELOPMENT MODE: Validation disabled for hardcoded credentials ⚠️
+  // Phone validation helper (enable when wiring up the real API).
   // const validatePhone = (num: string) => /^[6-9]\\d{9}$/.test(num);
 
   const toggleView = useCallback(() => {
@@ -49,7 +48,6 @@ export default function LoginPage() {
       e.preventDefault();
       clearError();
 
-      // ⚠️ DEVELOPMENT MODE: Phone validation disabled ⚠️
       // if (!validatePhone(phone)) {
       //   return;
       // }
@@ -77,10 +75,16 @@ export default function LoginPage() {
           <CardDescription>
             Enter your credentials to access your account
           </CardDescription>
-          {/* ⚠️ DEV MODE: Use username="swecha" and password="freedom123" ⚠️ */}
         </CardHeader>
 
         <CardContent className="space-y-4">
+          {import.meta.env.VITE_ENABLE_DEV_AUTH === 'true' && (
+            <div className="rounded-md bg-yellow-50 p-3 text-xs text-yellow-800">
+              Development auth is enabled. Sign in with the credentials from your{' '}
+              <code>.env</code> (VITE_DEV_AUTH_USERNAME / VITE_DEV_AUTH_PASSWORD).
+            </div>
+          )}
+
           {(authError) && (
             <div className="text-red-500 text-sm">
               {authError}
@@ -97,9 +101,6 @@ export default function LoginPage() {
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
               />
-              <p className="text-xs text-muted-foreground">
-                Dev: Use "swecha"
-              </p>
             </div>
 
             <div className="space-y-2">
@@ -112,9 +113,6 @@ export default function LoginPage() {
                 onChange={e => setPassword(e.target.value)}
                 required
               />
-              <p className="text-xs text-muted-foreground">
-                Dev: Use "freedom123"
-              </p>
             </div>
 
             <Button
