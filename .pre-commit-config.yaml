@@ -27,6 +27,12 @@ repos:
         entry: bunx prettier --write
         language: system
         files: \.(ts|tsx|js|json|md|yml|yaml)$
+      - id: typecheck
+        name: typecheck
+        entry: bunx tsc --noEmit
+        language: system
+        files: \.(ts|tsx)$
+        pass_filenames: false
       - id: commitlint
         name: commitlint
         entry: bunx --bun commitlint --edit
