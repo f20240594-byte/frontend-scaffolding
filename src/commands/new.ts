@@ -114,7 +114,7 @@ export async function commandNew(
     spinner,
     nextStep: step,
     emit,
-};
+  };
 
   try {
     // Check if directory already exists (irrelevant in dry-run â€” nothing is written)
