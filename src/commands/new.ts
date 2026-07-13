@@ -63,6 +63,7 @@ interface GenContext {
   verbose: boolean;
   planned: string[];
   spinner: Ora;
+  nextStep: (label: string) => string;
   emit: EmitFn;
 }
 
@@ -75,6 +76,17 @@ export async function commandNew(
   const verbose = options.verbose ?? false;
   const projectPath = getProjectPath(config.projectName);
   const spinner = ora();
+  let TOTAL_STEPS = 7;
+
+  if (config.useTailwind || config.useUI) TOTAL_STEPS++;
+  if (config.includeTesting) TOTAL_STEPS++;
+  if (config.useHusky) TOTAL_STEPS += 2; // generate hooks + prepare
+  let currentStep = 0;
+
+  function step(label: string): string {
+    currentStep++;
+    return `Step ${currentStep}/${TOTAL_STEPS} • ${label}`;
+  }
   const planned: string[] = [];
 
   // Verbose command logger: echoes a shell-style line before running a step.
@@ -94,7 +106,15 @@ export async function commandNew(
       console.log(pc.gray(`  ${label} ${relPath} (${content.length} bytes)`));
     }
   };
-  const gen: GenContext = { projectPath, dryRun, verbose, planned, spinner, emit };
+  const gen: GenContext = {
+    projectPath,
+    dryRun,
+    verbose,
+    planned,
+    spinner,
+    nextStep: step,
+    emit,
+};
 
   try {
     // Check if directory already exists (irrelevant in dry-run â€” nothing is written)
@@ -111,7 +131,7 @@ export async function commandNew(
       );
     } else {
       // Create project directory
-      spinner.start('Creating project directory...');
+      spinner.start(step('Creating project directory...'));
       await ensureDir(projectPath);
       spinner.succeed('Project directory created');
     }
@@ -130,7 +150,7 @@ export async function commandNew(
     };
 
     // Create package.json
-    if (!dryRun) spinner.start('Generating package.json...');
+    if (!dryRun) spinner.start(step('Generating package.json...'));
     await emit('package.json', generatePackageJson(templateContext));
     if (!dryRun) spinner.succeed('package.json created');
 
@@ -175,7 +195,7 @@ export async function commandNew(
     }
 
     // Initialize git
-    spinner.start('Initializing git repository...');
+    spinner.start(step('Initializing git repository...'));
     try {
       logCommand('git init');
       execSync('git init', { cwd: projectPath, stdio: verbose ? 'inherit' : 'ignore' });
@@ -185,7 +205,7 @@ export async function commandNew(
     }
 
     // Install dependencies
-    spinner.start('Installing dependencies...');
+    spinner.start(step('Installing dependencies...'));
     try {
       logCommand('bun install');
       execSync('bun install', { cwd: projectPath, stdio: verbose ? 'inherit' : 'ignore' });
@@ -196,7 +216,7 @@ export async function commandNew(
 
     // Setup husky
     if (templateContext.useHusky) {
-      spinner.start('Setting up git hooks...');
+      spinner.start(step('Setting up git hooks...'));
       try {
         logCommand('bun run prepare');
         execSync('bun run prepare', { cwd: projectPath, stdio: verbose ? 'inherit' : 'ignore' });
@@ -222,7 +242,7 @@ export async function commandNew(
 }
 
 async function generateConfigFiles(gen: GenContext, context: TemplateContext): Promise<void> {
-  gen.spinner.start('Generating config files...');
+  gen.spinner.start(gen.nextStep('Generating config files...'));
 
   const files: Array<[string, string]> = [
     ['index.html', generateIndexHtml(context)],
@@ -269,7 +289,7 @@ async function generateConfigFiles(gen: GenContext, context: TemplateContext): P
 }
 
 async function generateSourceFiles(gen: GenContext, context: TemplateContext): Promise<void> {
-  gen.spinner.start('Generating source files...');
+  gen.spinner.start(gen.nextStep('Generating source files...'));
 
   const files: Array<[string, string]> = [
     ['src/main.tsx', generateMainTsx(context)],
@@ -306,7 +326,7 @@ async function generateSourceFiles(gen: GenContext, context: TemplateContext): P
 }
 
 async function generateUIComponents(gen: GenContext, context: TemplateContext): Promise<void> {
-  gen.spinner.start('Generating UI components...');
+  gen.spinner.start(gen.nextStep('Generating UI components...'));
 
   const files: Array<[string, string]> = [
     ['src/components/ui/button.tsx', generateButton(context)],
@@ -330,7 +350,7 @@ async function generateUIComponents(gen: GenContext, context: TemplateContext): 
 }
 
 async function generatePages(gen: GenContext, context: TemplateContext): Promise<void> {
-  gen.spinner.start('Generating pages...');
+  gen.spinner.start(gen.nextStep('Generating pages...'));
 
   const files: Array<[string, string]> = [];
 
@@ -354,7 +374,7 @@ async function generatePages(gen: GenContext, context: TemplateContext): Promise
 }
 
 async function generateTestFiles(gen: GenContext, context: TemplateContext): Promise<void> {
-  gen.spinner.start('Generating test files...');
+  gen.spinner.start(gen.nextStep('Generating test files...'));
 
   const files: Array<[string, string]> = [
     ['tests/setup.ts', generateTestsSetup(context)],
@@ -369,7 +389,7 @@ async function generateTestFiles(gen: GenContext, context: TemplateContext): Pro
 }
 
 async function generateGitHooks(gen: GenContext, context: TemplateContext): Promise<void> {
-  gen.spinner.start('Generating git hooks...');
+  gen.spinner.start(gen.nextStep('Generating git hooks...'));
 
   const files: Array<[string, string]> = [['.husky/pre-commit', generateHuskyPreCommit(context)]];
 
