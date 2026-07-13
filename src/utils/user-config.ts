@@ -13,6 +13,7 @@ export const BOOLEAN_KEYS = [
   'useTailwind',
   'useRouter',
   'useQuery',
+  'useZustand',
   'useUI',
   'includeAuth',
   'includeLogin',

@@ -35,6 +35,7 @@ export async function commandMakeLogin(projectPath: string = process.cwd()): Pro
 
       useRouter: true,
       useQuery: false,
+      useZustand: false,
       useUI: true,
       includeTesting: true,
 

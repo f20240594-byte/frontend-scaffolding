@@ -44,6 +44,7 @@ export async function commandMakeDashboard(
 
       useRouter: true,
       useQuery: false,
+      useZustand: false,
       useUI: true,
       includeTesting: true,
 

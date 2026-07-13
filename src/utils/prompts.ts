@@ -8,16 +8,21 @@ export type PromptResult = {
   description: string;
   author: string;
   preset?: 'minimal' | 'standard' | 'full';
+
   // Core features
   useTypescript: boolean;
   useTailwind: boolean;
   useRouter: boolean;
   useQuery: boolean;
+  useZustand: boolean;
+
   // UI components
   useUI: boolean;
+
   // Auth features
   includeAuth: boolean;
   includeLogin: boolean;
+
   // Dashboard
   includeDashboard: boolean;
   dashboardRoles: string[];
@@ -71,10 +76,12 @@ function buildPresetConfig(
     projectName,
     description: 'A modern frontend application',
     author: '',
-    // All new fields with defaults
+
     useRouter: false,
     useQuery: false,
+    useZustand: false,
     useUI: false,
+
     includeAuth: false,
     includeLogin: false,
     includeDashboard: false,
@@ -257,6 +264,12 @@ async function promptCustomConfig(): Promise<PromptResult> {
     },
     {
       type: 'confirm',
+      name: 'useZustand',
+      message: 'Use Zustand?',
+      initial: false,
+    },
+    {
+      type: 'confirm',
       name: 'useUI',
       message: 'Add UI components (Radix UI + shadcn-style)?',
       initial: true,
@@ -395,6 +408,7 @@ async function promptCustomConfig(): Promise<PromptResult> {
     useTailwind: coreFeatures.useTailwind,
     useRouter: coreFeatures.useRouter,
     useQuery: coreFeatures.useQuery,
+    useZustand: coreFeatures.useZustand,
     useUI: coreFeatures.useUI,
     includeAuth,
     includeLogin,

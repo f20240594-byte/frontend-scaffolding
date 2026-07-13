@@ -14,6 +14,7 @@ export function getDependencies(config: ProjectConfig): string[] {
 
   if (config.useRouter) deps.push('react-router-dom@^7.13.0');
   if (config.useQuery) deps.push('@tanstack/react-query@^5.90.20');
+  if (config.useZustand) deps.push('zustand@^5.0.8');
   if (config.includeAuth || config.useQuery) deps.push('axios@^1.13.3');
 
   // UI components

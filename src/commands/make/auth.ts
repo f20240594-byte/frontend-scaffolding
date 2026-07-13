@@ -39,6 +39,7 @@ export async function commandMakeAuth(projectPath: string = process.cwd()): Prom
 
       useRouter: true,
       useQuery: false,
+      useZustand: false,
       useUI: true,
       includeTesting: true,
 
