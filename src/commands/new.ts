@@ -6,8 +6,7 @@ import { execSync } from 'node:child_process';
 import type { ProjectConfig } from '../utils/config.js';
 import type { PromptResult } from '../utils/prompts.js';
 import { ensureDir, writeFile, getProjectPath, formatPackageName } from '../utils/files.js';
-import { getDependencies, getDevDependencies, getScripts } from '../utils/config.js';
-import { renderTemplate, type TemplateContext } from '../utils/templates.js';
+import type { TemplateContext } from '../utils/templates.js';
 import { generatePackageJson } from '../generators/package.js';
 import { generateIndexHtml } from '../generators/index-html.js';
 import { generateViteConfig } from '../generators/vite-config.js';
@@ -69,7 +68,7 @@ interface GenContext {
 
 export async function commandNew(
   config: PromptResult,
-  skipPrompts: boolean = false,
+  _skipPrompts = false,
   options: CommandNewOptions = {},
 ): Promise<void> {
   const dryRun = options.dryRun ?? false;
@@ -429,7 +428,7 @@ function generateTsconfigApp(context: TemplateContext): string {
 `;
 }
 
-function generateTsconfigNode(context: TemplateContext): string {
+function generateTsconfigNode(_context: TemplateContext): string {
   return `{
   "files": [],
   "references": [
@@ -439,7 +438,7 @@ function generateTsconfigNode(context: TemplateContext): string {
 `;
 }
 
-function generateTsconfigTest(context: TemplateContext): string {
+function generateTsconfigTest(_context: TemplateContext): string {
   return `{
   "extends": "./tsconfig.json",
   "compilerOptions": {

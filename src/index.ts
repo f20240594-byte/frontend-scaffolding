@@ -1,7 +1,6 @@
 #!/usr/bin/env bun
 import cac from 'cac';
 import { checkRuntimeVersion } from './utils/runtime-check.js';
-import pc from 'picocolors';
 import { promptForProject, getDefaultConfig } from './utils/prompts.js';
 import { commandNew } from './commands/new.js';
 import { commandMakeAuth } from './commands/make/auth.js';
