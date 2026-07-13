@@ -7,6 +7,7 @@ import { commandMakeAuth } from './commands/make/auth.js';
 import { commandMakeLogin } from './commands/make/login.js';
 import { commandMakeDashboard } from './commands/make/dashboard.js';
 import { commandMakePage } from './commands/make/page.js';
+import { commandMakeApi } from './commands/make/api.js';
 import { commandList } from './commands/list.js';
 import { commandTemplatesInit } from './commands/templates.js';
 
@@ -63,6 +64,13 @@ cli
 cli.command('make:page <name>', 'Generate a new page').action(async (name: string) => {
   await commandMakePage(name);
 });
+
+// sfs make:api <resource>
+cli
+  .command('make:api <resource>', 'Generate typed API client')
+  .action(async (resource: string) => {
+    await commandMakeApi(resource);
+  });
 
 // sfs list
 cli.command('list', 'List available generators').action(() => {
