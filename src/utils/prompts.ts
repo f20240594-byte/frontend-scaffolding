@@ -143,7 +143,7 @@ function isValidProjectName(name: string): boolean {
 /**
  * Prompt user for project configuration
  */
-export async function promptForProject(presetArg?: string): Promise<PromptResult> {
+export async function promptForProject(_presetArg?: string): Promise<PromptResult> {
   console.log(pc.cyan('\n  Welcome to SFS - Simple Frontend Scaffolder\n'));
 
   // Load saved defaults (~/.sfsrc) to pre-fill prompts.
